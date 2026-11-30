@@ -8,7 +8,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const money=n=>'$'+Number(n||0).toFixed(2);
 const label=m=>({points:'Points',cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[m]||m);
 const icons=n=>/pringles|dorito|lays|chip|sun chip|cheeto|pretzel/i.test(n)?'🥔':/starburst|skittle|nerd|gusher|welch/i.test(n)?'🍬':/bar|krispie|cookie|oreo|blake/i.test(n)?'🍪':'🥨';
-let students=[],snacks=[],student=null,cart=[],mode='points',tender='cash',busy=false,booted=false,loading=false;
+let students=[],snacks=[],student=null,cart=[],mode='points',tender='cash',busy=false,booted=false,loading=false,pendingReload=null;
 const status=(msg,bad=false)=>{const node=$('pos-status');node.textContent=msg;node.style.color=bad?'#b32633':'#186247';};
 const open=()=>!$('tab-pos').classList.contains('hidden')&&!$('app').classList.contains('hidden');
 async function rpc(name,args){
@@ -124,15 +124,20 @@ async function reload(amount){
  if(!confirm('Confirm '+money(amount)+' received via '+label(tender)+' for '+student.full_name+'?'))return;
  busy=true;render();
  try{
+  if(!pendingReload||pendingReload.barcode!==student.barcode||
+      pendingReload.amount!==amount||pendingReload.method!==tender){
+   pendingReload={barcode:student.barcode,amount,method:tender,id:crypto.randomUUID()};
+  }
   const result=await rpc('reload_points_tender',{
-   p_student_barcode:student.barcode,p_points:amount,p_payment_method:tender,p_request_id:crypto.randomUUID()
+   p_student_barcode:student.barcode,p_points:amount,p_payment_method:tender,p_request_id:pendingReload.id
   });
+  pendingReload=null;
   student.points=result.balance;
   const saved=students.find(x=>x.barcode===student.barcode);
   if(saved)saved.points=result.balance;
   status('Added '+amount+' points using '+label(tender)+'.');
   window.dispatchEvent(new Event('pantry-updated'));
- }catch(e){status('Reload not confirmed: '+e.message,true);}
+ }catch(e){status('Reload not confirmed: '+e.message+'. Retrying the same amount uses the same transaction ID.',true);}
  finally{busy=false;render();}
 }
 function switchMode(value,attr){
