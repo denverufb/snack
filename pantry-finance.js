@@ -74,7 +74,9 @@ async function load(){
    ?'No cash drawer count has been recorded yet.'
    :'Last physically counted: '+usd(f.last_cash_count)+' at '+
       new Date(f.last_cash_count_at).toLocaleString()+
-      '. This is an observation, not a correction to sales.';
+      '. Difference compared with logged Cash receipts: '+
+      usd(Number(f.last_cash_count)-Number(f.cash_received||0))+
+      ' (comparison only; older unclassified payments, starting cash, deposits and expenses can explain it).';
  if(paymentUpgradeActive&&window.PANTRY_IS_ADMIN)loadLegacy().catch(e=>{
    $('finance-payment-status').textContent=e.message;
  });
