@@ -246,7 +246,7 @@ $('admin-pay-tab')?.addEventListener('click',async()=>{
  const amount=Number(raw);
  if(!Number.isFinite(amount)||amount<=0||Math.round(amount*100)!==amount*100){$('admin-status').textContent='Enter a positive dollar amount with no more than two decimals.';return;}
  if(!confirm('Confirm you actually received $'+amount.toFixed(2)+' toward this tab?'))return;
- try{await rpc('record_admin_tab_payment',{p_amount:amount,p_request_id:crypto.randomUUID()});await loadAccount();window.dispatchEvent(new Event('pantry-updated'));}
+ try{await rpc('record_admin_tab_payment_tender',{p_amount:amount,p_payment_method:$('admin-tab-tender').value,p_request_id:crypto.randomUUID()});await loadAccount();window.dispatchEvent(new Event('pantry-updated'));}
  catch(e){$('admin-status').textContent=e.message;}
 });
 $('admin-tab-rows')?.addEventListener('click',async e=>{
