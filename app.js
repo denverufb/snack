@@ -18,7 +18,7 @@
     students: [], snacks: [], transactions: [], selectedStudentBarcode: null,
     tab: 'checkout', feed: [], queue: [], processing: false, loggedIn: false,
     startInProgress: false, subscription: null, busyActions: new Set(),
-    lastScan: { code: '', time: 0 }
+    lastScan: { code: '', time: 0 }, paymentMethod: 'cash'
   };
   let toastTimeout;
   const studentByBarcode = code => state.students.find(x => x.barcode === code);
@@ -238,7 +238,18 @@
       return `<tr><td>${escapeHTML(new Date(t.created_at).toLocaleString())}</td><td>${escapeHTML(student?.full_name || 'Student #' + t.student_id)}</td><td><span class="tag">${escapeHTML(t.kind)}</span></td><td>${escapeHTML(snack?.name || t.note || '—')}</td><td><strong style="color:${t.delta_points < 0 ? '#a82b35' : '#077b58'}">${t.delta_points > 0 ? '+' : ''}${t.delta_points}</strong></td><td>${t.balance_after}</td><td>${refundButton}</td></tr>`;
     }).join('') : '<tr><td colspan="7" class="empty">No transactions to show.</td></tr>';
   }
-  function renderAll() { renderStats(); renderStudentBox(); renderStudents(); renderSnacks(); renderActivity(); }
+  function refreshDirectOptions(){
+    const picker=el('direct-sale-snack');if(!picker)return;
+    const previous=picker.value;
+    picker.innerHTML='<option value="">Choose a snack...</option>';
+    for(const item of state.snacks.filter(x=>x.active&&x.stock!==0)){
+      const opt=document.createElement('option');
+      opt.value=item.barcode;opt.textContent=item.name+' · $'+Number(item.price).toFixed(2);
+      picker.appendChild(opt);
+    }
+    if([...picker.options].some(x=>x.value===previous))picker.value=previous;
+  }
+  function renderAll() { renderStats(); renderStudentBox(); renderStudents(); renderSnacks(); renderActivity(); refreshDirectOptions(); }
 
   function selectStudent(st) {
     if (!st.active) { toast('Student is inactive.', true); return; }
@@ -314,27 +325,69 @@
     focusScanner();
   }
   async function doReload(points) {
-    const st = selectedStudent();
-    if (!st) { toast('Select a student first.', true); focusScanner(); return; }
-    if (!window.confirm(`Confirm that you received $${points} from ${st.full_name}? This adds ${points} points.`)) return;
-    const key = 'reload-' + st.id;
-    if (state.busyActions.has(key)) return;
+    const st=selectedStudent();
+    if(!st){toast('Select a student first.',true);focusScanner();return;}
+    const method=state.paymentMethod;
+    const title={cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[method];
+    if(!confirm('Confirm $'+points+' received via '+title+' from '+st.full_name+'? This adds '+points+' points.'))return;
+    const key='reload-'+st.id;
+    if(state.busyActions.has(key))return;
     state.busyActions.add(key);
-    try {
-      const { data, error } = await db.rpc('reload_points', {
-        p_student_barcode: st.barcode, p_points: points,
-        p_note: `Staff-confirmed $${points} payment`, p_request_id: uuid()
+    try{
+      const {data,error}=await db.rpc('reload_points_tender',{
+        p_student_barcode:st.barcode,p_points:points,
+        p_payment_method:method,p_request_id:uuid()
       });
-      if (error) throw error;
-      st.points = data.balance;
-      renderAll();
-      setStatus(`${st.full_name} reloaded ${points} points. New balance: ${data.balance}.`, 'good');
-      toast(`Added ${points} points to ${st.full_name}.`);
-      refreshHistory().catch(() => {});
-    } catch (error) { toast(errText(error), true); await refreshReferenceData().catch(() => {}); }
-    finally { state.busyActions.delete(key); focusScanner(); }
+      if(error)throw error;
+      st.points=data.balance;renderAll();
+      setStatus(title+' payment recorded: $'+points+'. New points: '+data.balance+'.','good');
+      toast(title+' reload saved.');
+      refreshHistory().catch(()=>{});
+      window.dispatchEvent(new Event('pantry-updated'));
+    }catch(error){toast(errText(error),true);refreshReferenceData().catch(()=>{});}
+    finally{state.busyActions.delete(key);focusScanner();}
   }
-  async function customReload() { const st=selectedStudent(); if(!st)return toast('Select a student first.',true); const raw=prompt('Custom reload in whole dollars, 1 to 500:'); if(raw===null)return; const n=Number(raw); if(!raw.trim()||!Number.isInteger(n)||n<1||n>500)return toast('Enter 1 to 500 whole dollars.',true); if(!confirm('Confirm you collected $'+n+' from '+st.full_name+'?'))return; try{const {data,error}=await db.rpc('reload_points_custom',{p_student_barcode:st.barcode,p_points:n,p_note:'Custom cash reload',p_request_id:uuid()}); if(error)throw error; st.points=data.balance; renderAll(); refreshHistory().catch(()=>{}); toast('Reloaded '+n+' points.');}catch(error){toast(errText(error),true);} }
+  async function customReload(){
+    const raw=prompt('Custom reload in whole dollars, 1 to 500:');
+    if(raw===null)return;
+    const n=Number(raw);
+    if(!raw.trim()||!Number.isInteger(n)||n<1||n>500){
+      toast('Enter 1 to 500 whole dollars.',true);return;
+    }
+    return doReload(n);
+  }
+  async function directSale(method){
+    const st=selectedStudent();
+    if(!st){toast('Select a student before recording a direct purchase.',true);return;}
+    const code=el('direct-sale-snack').value;
+    const sn=snackByBarcode(code);
+    if(!sn){toast('Choose a snack to sell.',true);return;}
+    const title={cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[method];
+    const member=el('fbla-mode').checked;
+    const charge=member&&sn.fbla_price!=null?sn.fbla_price:sn.price;
+    if(member&&sn.fbla_price==null){
+      toast('This snack has no FBLA member price. Turn off FBLA pricing.',true);return;
+    }
+    if(!confirm('Confirm '+title+' payment of $'+charge.toFixed(2)+' received for '+sn.name+'? This will decrease stock, but not student points.'))return;
+    const key='direct-'+st.id+'-'+sn.id;
+    if(state.busyActions.has(key))return;
+    state.busyActions.add(key);
+    const text=el('direct-sale-status');
+    text.textContent='Recording payment...';
+    try{
+      const {data,error}=await db.rpc('record_direct_snack_sale',{
+        p_student_barcode:st.barcode,p_snack_barcode:sn.barcode,
+        p_payment_method:method,p_request_id:uuid(),p_fbla:member
+      });
+      if(error)throw error;
+      if(data.stock!==undefined)sn.stock=data.stock;
+      text.textContent=title+' purchase saved: $'+Number(data.charged).toFixed(2)+'. Points unchanged.';
+      setStatus(sn.name+' direct '+title+' sale recorded.','good');
+      renderAll();refreshHistory().catch(()=>{});
+      window.dispatchEvent(new Event('pantry-updated'));
+    }catch(error){text.textContent='Payment was NOT recorded: '+errText(error);toast(errText(error),true);}
+    finally{state.busyActions.delete(key);}
+  }
   async function saveStudent(event) {
     event.preventDefault();
     const barcode = el('student-barcode').value.trim();
@@ -495,6 +548,18 @@
     el('reload5').addEventListener('click', () => doReload(5));
     el('reload10').addEventListener('click', () => doReload(10));
     el('reload-custom').addEventListener('click',customReload);
+    document.querySelectorAll('[data-reload-tender]').forEach(button=>
+      button.addEventListener('click',()=>{
+        state.paymentMethod=button.dataset.reloadTender;
+        document.querySelectorAll('[data-reload-tender]').forEach(b=>{
+          const on=b===button;b.classList.toggle('chosen',on);
+          b.setAttribute('aria-pressed',String(on));
+        });
+      })
+    );
+    document.querySelectorAll('[data-direct-tender]').forEach(button=>
+      button.addEventListener('click',()=>directSale(button.dataset.directTender))
+    );
     el('student-form').addEventListener('submit', saveStudent);
     el('snack-form').addEventListener('submit', saveSnack);
     el('student-search').addEventListener('input', renderStudents);
