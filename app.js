@@ -398,8 +398,9 @@
       if (error) throw error;
       updateRow('students', data);
       el('student-form').reset();
-      renderAll(); toast(`Saved ${data.full_name}.`);
-      el('student-barcode').focus();
+      state.selectedStudentBarcode=data.barcode;
+      renderAll(); toast(`Saved ${data.full_name}. Ready for checkout.`);
+      window.dispatchEvent(new CustomEvent('pantry-student-created',{detail:data}));
     } catch (error) { toast(errText(error), true); }
   }
   async function saveSnack(event) {
