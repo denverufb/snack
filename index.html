@@ -43,6 +43,21 @@
 <div class="stats">
 <div class="card stat"><span>Snack sales</span><strong id="finance-revenue">—</strong></div><div class="card stat"><span>Gross profit</span><strong id="finance-profit">—</strong></div><div class="card stat"><span>Cost of goods sold</span><strong id="finance-cogs">—</strong></div><div class="card stat"><span>Gross margin</span><strong id="finance-margin">—</strong></div><div class="card stat"><span>Stock purchase value</span><strong id="finance-stockcost">—</strong></div><div class="card stat"><span>Stock selling value</span><strong id="finance-stockretail">—</strong></div><div class="card stat"><span>Point reloads (all methods)</span><strong id="finance-reloads">—</strong></div><div class="card stat"><span>Units sold</span><strong id="finance-units">—</strong></div>
 </div>
+<section class="card" id="finance-tenders"><h2>Money collected by payment method</h2><p class="small">Reloads are prepaid money collected; snack purchases are sales made when those points are spent. They should not be added together.</p><div class="finance-breakdown">
+<div><span>Cash recorded</span><strong class="small-value" id="finance-cash">$0.00</strong></div>
+<div><span>Cash App recorded</span><strong class="small-value" id="finance-cashapp">$0.00</strong></div>
+<div><span>Stripe recorded before fees</span><strong class="small-value" id="finance-stripe">$0.00</strong></div>
+<div><span>Older payments: unknown method</span><strong class="small-value" id="finance-unclassified">$0.00</strong></div>
+<div><span>Total payments received</span><strong class="small-value" id="finance-received">$0.00</strong></div>
+<div><span>Direct-payment snack sales</span><strong class="small-value" id="finance-direct">$0.00</strong></div>
+<div><span>Manual points added (noncash)</span><strong class="small-value" id="finance-given">0</strong></div>
+<div><span>Manual points removed (noncash)</span><strong class="small-value" id="finance-taken">0</strong></div>
+<div><span>Unspent student points</span><strong class="small-value" id="finance-unspent">0</strong></div>
+</div>
+<p class="help-panel">Snack sales and payments may differ because of older balances, manual/free points, or an unpaid tab. Cash App and Stripe buttons record confirmed external payments but never charge them.</p>
+<h2>Physical cash count</h2><p id="finance-count-summary" class="small">No physical count recorded.</p>
+<div id="finance-cash-count-admin" style="display:none"><label for="finance-count-input">Cash in drawer ($)</label><div class="inline"><input id="finance-count-input" class="field" type="number" min="0" step="0.01" value="234.00" style="max-width:170px"><button id="finance-save-count" class="btn primary" type="button">Record cash count</button></div><p class="small">Prefilled with the $234 you reported. Saving records a count, not a sale or payment.</p></div>
+<section id="finance-legacy-admin" style="display:none;margin-top:20px"><h2>Classify older reloads</h2><p class="small">Older reloads have no identified payment method. Mark them only when you know how they were paid. No balances change.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Payment method</th></tr></thead><tbody id="finance-legacy-rows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section><p class="small" id="finance-payment-status" aria-live="polite"></p></section>
 <div class="grid2 equal"><div class="card"><h2>Most popular products</h2><p id="finance-most" class="help-panel">No sales loaded</p></div><div class="card"><h2>Least popular products</h2><p id="finance-least" class="help-panel">No sales loaded</p></div></div>
 <section class="card" style="margin-top:20px"><h2>All 15 snack costs & performance</h2><p class="small">Unit costs come from your Panther Pantry purchase table. Stock counts come from Supabase, and are never guessed from pack sizes.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Cost each</th><th>Selling price</th><th>Pack size</th><th>In stock</th><th>Units sold</th><th>Sales revenue</th><th>Gross profit</th></tr></thead><tbody id="finance-rows"><tr><td colspan="8">Loading product data...</td></tr></tbody></table></div>
@@ -63,7 +78,7 @@
 <div class="card stat"><span>Total tab charges</span><strong id="admin-charged">$0.00</strong></div>
 <div class="card stat"><span>Tab payments recorded</span><strong id="admin-paid">$0.00</strong></div>
 </div>
-<section class="card"><div class="heading-row"><h2>My running tab</h2><button type="button" class="btn" id="admin-pay-tab">Record tab payment</button></div>
+<section class="card"><div class="heading-row"><h2>My running tab</h2><select id="admin-tab-tender" class="field" style="max-width:160px" aria-label="Tab payment method"><option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="stripe">Stripe</option></select><button type="button" class="btn" id="admin-pay-tab">Record tab payment</button></div>
 <p class="small">Payment entry records money you've actually collected. It does not process a bank card. Removing an entry requires scanning your linked student ID.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack or payment</th><th>Amount</th><th>Action</th></tr></thead><tbody id="admin-tab-rows"></tbody></table></div>
 </section>
