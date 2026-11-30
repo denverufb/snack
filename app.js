@@ -450,7 +450,11 @@
       } catch(error) {toast(errText(error),true);}
       return;
     }
-    if (action === 'checkout') { selectStudent(st); setTab('checkout'); return; }
+    if (action === 'checkout') {
+      selectStudent(st);
+      window.dispatchEvent(new CustomEvent('pantry-student-created',{detail:st}));
+      return;
+    }
     if (action === 'adjust') {
       const raw = window.prompt(`Adjust ${st.full_name}'s balance (${st.points}). Enter signed points, e.g. 3 or -2:`);
       if (raw === null) return;
@@ -562,6 +566,7 @@
       button.addEventListener('click',()=>directSale(button.dataset.directTender))
     );
     el('student-form').addEventListener('submit', saveStudent);
+    el('student-name').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();el('student-barcode').focus();}});
     el('snack-form').addEventListener('submit', saveSnack);
     el('student-search').addEventListener('input', renderStudents);
     el('snack-search').addEventListener('input', renderSnacks);
