@@ -36,7 +36,15 @@ async function load(){
  const summary={
  'finance-revenue':usd(f.sales_revenue),'finance-profit':usd(f.gross_profit),
  'finance-cogs':usd(f.cost_of_goods),'finance-margin':Number(f.sales_revenue)>0?(Number(f.gross_profit)/Number(f.sales_revenue)*100).toFixed(1)+'%':'0%',
- 'finance-reloads':usd(f.reload_cash),'finance-units':String(f.units_sold)
+ 'finance-reloads':usd(f.reload_cash),'finance-units':String(f.units_sold),
+ 'finance-cash':usd(f.cash_received),'finance-cashapp':usd(f.cash_app_received),
+ 'finance-stripe':usd(f.stripe_received),
+ 'finance-unclassified':usd(f.unclassified_received),
+ 'finance-received':usd(f.all_payments_received),
+ 'finance-direct':usd(f.direct_sales_amount),
+ 'finance-given':String(f.manual_points_added??0),
+ 'finance-taken':String(f.manual_points_removed??0),
+ 'finance-unspent':String(f.prepaid_points_outstanding??0)
  };
  for(const [k,v] of Object.entries(summary))$(k).textContent=v;
  const results=(f.products||[]);
@@ -52,6 +60,16 @@ async function load(){
  }
  $('finance-stockcost').textContent=usd(costValue);
  $('finance-stockretail').textContent=usd(retailValue);
+ $('finance-cash-count-admin').style.display=window.PANTRY_IS_ADMIN?'':'none';
+ $('finance-legacy-admin').style.display=window.PANTRY_IS_ADMIN?'':'none';
+ $('finance-count-summary').textContent=f.last_cash_count==null
+   ?'No cash drawer count has been recorded yet.'
+   :'Last physically counted: '+usd(f.last_cash_count)+' at '+
+      new Date(f.last_cash_count_at).toLocaleString()+
+      '. This is an observation, not a correction to sales.';
+ if(window.PANTRY_IS_ADMIN)loadLegacy().catch(e=>{
+   $('finance-payment-status').textContent=e.message;
+ });
  const used=new Set();
  const tableRows=baseCatalog.map(p=>{
   const existing=items.find(x=>lookup(x.name)?.[0]===p[0]);
@@ -68,11 +86,59 @@ async function load(){
   tableRows.push('<tr><td>'+esc(item.name)+'</td><td>'+(qty&&total!==null&&total!==undefined?'$'+(total/qty).toFixed(3):'Not provided')+'</td><td>'+usd(item.price)+'</td><td>'+(qty??'—')+'</td><td>'+(item.stock??'Untracked')+'</td><td>'+(result?.sold??0)+'</td><td>'+usd(result?.revenue)+'</td><td>'+usd(result?.gross_profit)+'</td></tr>');
  }
  $('finance-rows').innerHTML=tableRows.join('');
- $('finance-note').textContent='All 15 supplied unit costs are displayed. '+(untracked?untracked+' registered products lack actual stock or cost, so inventory totals are incomplete. ':'')+(f.estimated_legacy_sales?f.estimated_legacy_sales+' historical purchases use estimated current unit costs. ':'')+(f.unknown_cost_sales?f.unknown_cost_sales+' purchases have no cost snapshot in Supabase.':'');
+ $('finance-note').textContent=(Number(f.unclassified_received)>0?usd(f.unclassified_received)+' in older payments need a verified payment method. ':'')+'All 15 supplied unit costs are displayed. '+(untracked?untracked+' registered products lack actual stock or cost, so inventory totals are incomplete. ':'')+(f.estimated_legacy_sales?f.estimated_legacy_sales+' historical purchases use estimated current unit costs. ':'')+(f.unknown_cost_sales?f.unknown_cost_sales+' purchases have no cost snapshot in Supabase.':'');
  financeLoaded=true;
  }catch(e){$('finance-note').textContent='Could not load finances: '+e.message+'. Check upgrade_finance.sql and upgrade_activity_inventory.sql.';}
  finally{financeBusy=false;}
 }
+async function loadLegacy(){
+ if(!window.PANTRY_IS_ADMIN)return;
+ const {data,error}=await db.rpc('get_unclassified_reloads');
+ if(error)throw error;
+ const rows=Array.isArray(data)?data:[];
+ $('finance-legacy-rows').innerHTML=rows.map(x=>
+  '<tr><td>'+esc(new Date(x.date).toLocaleString())+'</td><td>'+esc(x.student)+
+  '</td><td>'+usd(x.amount)+'</td><td class="actions">'+
+  '<button type="button" class="btn smallbtn cash-btn" data-classify-tender="cash" data-reload-id="'+esc(x.id)+'">Cash</button> '+
+  '<button type="button" class="btn smallbtn cash-app" data-classify-tender="cash_app" data-reload-id="'+esc(x.id)+'">Cash App</button> '+
+  '<button type="button" class="btn smallbtn stripe" data-classify-tender="stripe" data-reload-id="'+esc(x.id)+'">Stripe</button>'+
+  '</td></tr>').join('')||
+  '<tr><td colspan="4">Every visible reload has a payment method.</td></tr>';
+}
+$('finance-legacy-rows').addEventListener('click',async e=>{
+ const btn=e.target.closest('[data-classify-tender]');
+ if(!btn||!window.PANTRY_IS_ADMIN)return;
+ const method=btn.dataset.classifyTender;
+ const label={cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[method];
+ if(!confirm('Was this older reload definitely paid by '+label+'? This changes the reporting label only, not the student balance.'))return;
+ btn.disabled=true;
+ try{
+  const {error}=await db.rpc('classify_past_reload',{
+   p_transaction_id:btn.dataset.reloadId,p_method:method
+  });
+  if(error)throw error;
+  $('finance-payment-status').textContent='Historical reload classified as '+label+'.';
+  await loadLegacy();await load();
+ }catch(err){$('finance-payment-status').textContent=err.message;btn.disabled=false;}
+});
+$('finance-save-count').addEventListener('click',async()=>{
+ if(!window.PANTRY_IS_ADMIN)return;
+ const raw=$('finance-count-input').value.trim();
+ const amount=Number(raw);
+ if(raw===''||!Number.isFinite(amount)||amount<0||amount>100000||
+   Math.abs(amount*100-Math.round(amount*100))>0.00001){
+  $('finance-payment-status').textContent='Enter a valid cash count with up to two decimal places.';return;
+ }
+ if(!confirm('Record $'+amount.toFixed(2)+' as cash physically counted? This does not change financial transactions.'))return;
+ try{
+  const {error}=await db.rpc('record_pantry_cash_count',{
+    p_amount:amount,p_note:'Counted cash entered by administrator'
+  });
+  if(error)throw error;
+  $('finance-payment-status').textContent='Cash count recorded successfully.';
+  await load();
+ }catch(err){$('finance-payment-status').textContent=err.message;}
+});
 $('finance-refresh').addEventListener('click',load);
 window.addEventListener('pantry-updated',()=>{financeLoaded=false;if(!$('tab-finances').classList.contains('hidden'))load();});
 })();
