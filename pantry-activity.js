@@ -20,11 +20,12 @@ async function load(){
    db.from('pantry_direct_sales').select('id,student_id,snack_name,sale_amount,payment_method,created_at')
       .is('voided_at',null).order('created_at',{ascending:false}).limit(200)
   ]);
-  if(tx.error)throw tx.error;if(students.error)throw students.error;if(snacks.error)throw snacks.error;if(direct.error)throw direct.error;
+  if(tx.error)throw tx.error;if(students.error)throw students.error;if(snacks.error)throw snacks.error;
+  if(direct.error && !/pantry_direct_sales|schema cache|not found|does not exist/i.test(direct.error.message||''))throw direct.error;
   const sn=new Map((students.data||[]).map(x=>[x.id,x.full_name]));
   const pr=new Map((snacks.data||[]).map(x=>[x.id,x.name]));
   records=(tx.data||[]).map(t=>({...t,studentName:sn.get(t.student_id)||'Unlinked student',productName:pr.get(t.snack_id)||t.note||'—'}));
-  records=records.concat((direct.data||[]).map(t=>({
+  records=records.concat(((direct.error?[]:direct.data)||[]).map(t=>({
     ...t,kind:'direct_sale',studentName:sn.get(t.student_id)||'Unlinked student',
     productName:t.snack_name+' ('+({cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[t.payment_method]||'Unknown')+')',
     delta_points:0,balance_after:'—'
