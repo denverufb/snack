@@ -239,4 +239,64 @@ GRANT EXECUTE ON FUNCTION public.get_unclassified_reloads()
  TO authenticated;
 GRANT EXECUTE ON FUNCTION public.record_pantry_cash_count(numeric,text)
  TO authenticated;
+
+-- Tab payments also have a tender method, never assumed to be cash.
+CREATE OR REPLACE FUNCTION public.record_admin_tab_payment_tender(
+ p_amount numeric,p_payment_method text,p_request_id uuid
+) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=public,pg_temp AS $fn$
+DECLARE sid bigint; debits numeric; paid numeric;
+BEGIN
+ IF NOT public.is_pantry_admin() THEN RAISE EXCEPTION 'Administrator only'; END IF;
+ IF p_request_id IS NULL OR p_payment_method IS NULL
+    OR p_payment_method NOT IN ('cash','cash_app','stripe')
+    OR p_amount IS NULL OR p_amount<=0 OR p_amount>10000
+    OR round(p_amount,2)<>p_amount THEN
+  RAISE EXCEPTION 'Provide valid amount and payment method';
+ END IF;
+ PERFORM 1 FROM public.pantry_admin_settings WHERE singleton=1 FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM public.pantry_tab_payments WHERE request_id=p_request_id) THEN
+  RETURN public.get_admin_account();
+ END IF;
+ SELECT admin_student_id INTO sid FROM public.pantry_admin_settings
+ WHERE singleton=1;
+ SELECT coalesce(sum(amount),0) INTO debits
+ FROM public.pantry_tab_charges WHERE voided_at IS NULL;
+ SELECT coalesce(sum(amount),0) INTO paid
+ FROM public.pantry_tab_payments WHERE voided_at IS NULL;
+ IF p_amount>debits-paid THEN
+  RAISE EXCEPTION 'Payment exceeds outstanding tab balance';
+ END IF;
+ INSERT INTO public.pantry_tab_payments(
+  request_id,admin_student_id,amount,staff_id,payment_method
+ ) VALUES(p_request_id,sid,p_amount,auth.uid(),p_payment_method);
+ RETURN public.get_admin_account();
+END;
+$fn$;
+
+-- Keep existing barcode-verified admin removal behavior for direct sales.
+CREATE OR REPLACE FUNCTION public.admin_remove_direct_sale(
+ p_sale_id uuid,p_admin_barcode text
+) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER
+SET search_path=public,pg_temp AS $fn$
+DECLARE v public.pantry_direct_sales;
+BEGIN
+ PERFORM public.require_pantry_admin_barcode(p_admin_barcode);
+ UPDATE public.pantry_direct_sales
+ SET voided_at=now()
+ WHERE id=p_sale_id AND voided_at IS NULL
+ RETURNING * INTO v;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Direct sale not found or already removed'; END IF;
+ RETURN jsonb_build_object('removed',true,'id',v.id,'amount',v.sale_amount);
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.record_admin_tab_payment_tender(numeric,text,uuid)
+ FROM PUBLIC,anon;
+REVOKE ALL ON FUNCTION public.admin_remove_direct_sale(uuid,text)
+ FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.record_admin_tab_payment_tender(numeric,text,uuid)
+ TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_remove_direct_sale(uuid,text)
+ TO authenticated;
+
 COMMIT;
