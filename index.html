@@ -24,6 +24,52 @@
 
   <main id="app" class="shell hidden">
     <nav class="nav" aria-label="Sections"><button class="active" data-tab="pos">POS</button><button data-tab="checkout">Classic Checkout</button><button data-tab="students">Students</button><button data-tab="snacks">Snacks</button><button data-tab="activity" style="display:none">Activity</button><button data-tab="finances" style="display:none">Finances</button><button data-tab="admin" style="display:none">Admin</button></nav>
+<section id="tab-pos" class="hidden">
+<div class="pos-head"><div><h1>Panther Pantry POS</h1><p class="small">Checkout · Reload · Register</p></div><span class="tag green">READY</span></div>
+<div class="pos-grid">
+<div>
+<section class="pos-panel">
+<h2>Checkout</h2>
+<input id="pos-scan" class="pos-scan mono" autocomplete="off" placeholder="Scan student ID or snack barcode" aria-label="Barcode scanner">
+<div class="pos-user" id="pos-user"><div><strong>No student selected</strong><small>Scan ID or search below</small></div><div class="pos-balance">0 pts</div></div>
+<div class="inline" style="margin-top:12px"><input id="pos-search-student" class="field" placeholder="Find a student..." autocomplete="off"><button type="button" id="pos-clear-student" class="btn">New</button></div>
+<div id="pos-search-results" class="pos-find-list"></div>
+<div class="pos-mode" role="group" aria-label="Checkout payment type">
+<button type="button" data-pos-mode="points" class="selected" aria-pressed="true">Points</button>
+<button type="button" data-pos-mode="cash" aria-pressed="false">Cash</button>
+<button type="button" data-pos-mode="cash_app" aria-pressed="false">Cash App</button>
+<button type="button" data-pos-mode="stripe" aria-pressed="false">Stripe</button>
+</div>
+<input id="pos-product-search" class="field" autocomplete="off" placeholder="Search snacks...">
+<div id="pos-products" class="pos-catalog" style="margin-top:12px"></div>
+</section>
+<section class="pos-panel" style="margin-top:16px">
+<h2>New student</h2>
+<form id="pos-student-form" class="pos-form">
+<label for="pos-student-name">Student name</label><input id="pos-student-name" class="field" required placeholder="First and last name" autocomplete="off">
+<label for="pos-student-id">Scan student ID</label><input id="pos-student-id" class="field mono" required placeholder="Scan ID" autocomplete="off">
+<button class="btn primary" type="submit">Register & select</button>
+</form></section>
+</div>
+<div>
+<section class="pos-panel"><h2>Current sale</h2>
+<div id="pos-cart"><p class="small">No items yet</p></div>
+<div class="pos-total"><span>Total</span><span id="pos-total">$0.00</span></div>
+<button type="button" id="pos-charge" class="pos-pay">Complete sale</button>
+<div id="pos-status" class="pos-feedback" role="status" aria-live="polite">Ready for checkout</div>
+<button type="button" id="pos-empty-cart" class="btn smallbtn">Clear items</button>
+</section>
+<section class="pos-panel" style="margin-top:16px"><h2>Reload points</h2>
+<div class="pos-tender" role="group" aria-label="Reload payment method">
+<button type="button" data-pos-tender="cash" class="selected" aria-pressed="true">Cash</button>
+<button type="button" data-pos-tender="cash_app" aria-pressed="false">Cash App</button>
+<button type="button" data-pos-tender="stripe" aria-pressed="false">Stripe</button></div>
+<div class="pos-actions"><button type="button" data-pos-reload="5">+$5</button><button type="button" data-pos-reload="10">+$10</button><button type="button" data-pos-reload="20">+$20</button></div>
+<div class="inline"><input id="pos-custom-amount" class="field" type="number" min="1" max="500" step="1" placeholder="Custom amount" style="max-width:180px"><button type="button" id="pos-custom-reload" class="btn primary">Reload</button></div>
+</section>
+</div>
+</div>
+</section>
     <section id="tab-checkout">
       <h1>Fast checkout</h1><p class="lead">Scan a student's ID once. Then scan snacks to deduct points automatically.</p>
       <div class="stats"><div class="card stat"><span>Active students</span><strong id="stat-students">0</strong></div><div class="card stat"><span>Available snacks</span><strong id="stat-snacks">0</strong></div><div class="card stat"><span>Points held</span><strong id="stat-points">0</strong></div><div class="card stat"><span>Purchases today</span><strong id="stat-today">0</strong></div></div>
@@ -40,7 +86,7 @@
 
     <section id="tab-activity" class="hidden"><h1>Transaction history</h1><p class="lead">See purchases, $5/$10 reloads, balance adjustments, and refunds.</p><section class="card"><div class="heading-row"><div class="activity-filter"><select id="activity-kind" class="field" aria-label="Transaction type"><option value="all">All transaction types</option><option value="purchase">Point purchases</option><option value="direct_sale">Cash / Cash App / Stripe purchases</option><option value="reload">Reloads</option><option value="adjustment">Adjustments</option><option value="refund">Refunds</option></select><button class="btn" id="refresh-activity">Refresh</button></div><div class="buttons"><button class="btn" id="csv">Export CSV</button></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date / time</th><th>Student</th><th>Action</th><th>Snack / note</th><th>Points / $</th><th>After</th><th>Action</th></tr></thead><tbody id="activity-rows"></tbody></table></div><p class="small" id="activity-explanation">Remove hides a test entry from Activity and the financial report. It does not change student points or stock. The original remains in the Supabase audit trail.</p><p id="activity-feedback" class="small" aria-live="polite"></p></section></section>
 <section id="tab-finances" class="hidden">
-<div class="heading-row"><div><h1>Panther Pantry finances</h1><p class="lead">Sales, money collected, payment methods, profit and inventory</p></div><button class="btn" id="finance-refresh" type="button">Refresh</button></div>
+<div class="pos-liquid" id="finance-liquid-card"><div><strong id="finance-liquid-cash">—</strong><p id="finance-liquid-meta">Liquid cash · awaiting recorded count</p></div><span style="font-weight:850">LIQUID CASH</span></div><div class="heading-row"><div><h1>Panther Pantry finances</h1><p class="lead">Sales, money collected, payment methods, profit and inventory</p></div><button class="btn" id="finance-refresh" type="button">Refresh</button></div>
 <div class="stats">
 <div class="card stat"><span>Snack sales</span><strong id="finance-revenue">—</strong></div><div class="card stat"><span>Gross profit</span><strong id="finance-profit">—</strong></div><div class="card stat"><span>Cost of goods sold</span><strong id="finance-cogs">—</strong></div><div class="card stat"><span>Gross margin</span><strong id="finance-margin">—</strong></div><div class="card stat"><span>Stock purchase value</span><strong id="finance-stockcost">—</strong></div><div class="card stat"><span>Stock selling value</span><strong id="finance-stockretail">—</strong></div><div class="card stat"><span>Point reloads (all methods)</span><strong id="finance-reloads">—</strong></div><div class="card stat"><span>Units sold</span><strong id="finance-units">—</strong></div>
 </div>
