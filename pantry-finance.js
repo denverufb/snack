@@ -33,6 +33,13 @@ async function load(){
  if(financial.error)throw financial.error;
  if(stock.error)throw stock.error;
  const f=financial.data||{},items=stock.data||[];
+ const paymentUpgradeActive=Object.prototype.hasOwnProperty.call(f,'cash_received');
+ if(!paymentUpgradeActive){
+  $('finance-payment-status').textContent='Run PAYMENTS_RECONCILIATION_RUN_ONCE.sql in Supabase to activate payment methods and cash counting.';
+  $('finance-count-summary').textContent='Cash counts are unavailable until the SQL upgrade is installed.';
+  $('finance-cash-count-admin').style.display='none';
+  $('finance-legacy-admin').style.display='none';
+ }
  const summary={
  'finance-revenue':usd(f.sales_revenue),'finance-profit':usd(f.gross_profit),
  'finance-cogs':usd(f.cost_of_goods),'finance-margin':Number(f.sales_revenue)>0?(Number(f.gross_profit)/Number(f.sales_revenue)*100).toFixed(1)+'%':'0%',
@@ -47,6 +54,7 @@ async function load(){
  'finance-unspent':String(f.prepaid_points_outstanding??0)
  };
  for(const [k,v] of Object.entries(summary))$(k).textContent=v;
+ if(!paymentUpgradeActive)for(const id of ['finance-cash','finance-cashapp','finance-stripe','finance-unclassified','finance-received','finance-direct','finance-given','finance-taken','finance-unspent'])$(id).textContent='—';
  const results=(f.products||[]);
  $('finance-most').textContent=results.filter(x=>x.sold>0).slice(0,5).map(x=>x.name+' ('+x.sold+')').join(', ')||'No recorded sales';
  $('finance-least').textContent=[...results].sort((a,b)=>a.sold-b.sold).slice(0,5).map(x=>x.name+' ('+x.sold+')').join(', ')||'No products';
@@ -60,14 +68,14 @@ async function load(){
  }
  $('finance-stockcost').textContent=usd(costValue);
  $('finance-stockretail').textContent=usd(retailValue);
- $('finance-cash-count-admin').style.display=window.PANTRY_IS_ADMIN?'':'none';
- $('finance-legacy-admin').style.display=window.PANTRY_IS_ADMIN?'':'none';
- $('finance-count-summary').textContent=f.last_cash_count==null
+ $('finance-cash-count-admin').style.display=paymentUpgradeActive&&window.PANTRY_IS_ADMIN?'':'none';
+ $('finance-legacy-admin').style.display=paymentUpgradeActive&&window.PANTRY_IS_ADMIN?'':'none';
+ if(paymentUpgradeActive)$('finance-count-summary').textContent=f.last_cash_count==null
    ?'No cash drawer count has been recorded yet.'
    :'Last physically counted: '+usd(f.last_cash_count)+' at '+
       new Date(f.last_cash_count_at).toLocaleString()+
       '. This is an observation, not a correction to sales.';
- if(window.PANTRY_IS_ADMIN)loadLegacy().catch(e=>{
+ if(paymentUpgradeActive&&window.PANTRY_IS_ADMIN)loadLegacy().catch(e=>{
    $('finance-payment-status').textContent=e.message;
  });
  const used=new Set();
