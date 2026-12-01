@@ -1,0 +1,6 @@
+# The browser uses a Supabase publishable (sb_publishable_*) API key.
+# Disable Supabase's legacy gateway JWT check for this one function.
+# The function itself requires and verifies the caller's signed-in Auth JWT
+# and checks for an active administrator staff role before creating users.
+[functions.create-cashier]
+verify_jwt = false
