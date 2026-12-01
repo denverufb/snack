@@ -130,6 +130,7 @@ function switchMode(value,attr){
  }
 }
 function showPos(){
+ if(!window.PANTRY_CAN_CHECKOUT)return;
  for(const tab of ['checkout','students','snacks','activity','finances','admin'])$('tab-'+tab)?.classList.add('hidden');
  $('tab-pos').classList.remove('hidden');
  for(const button of document.querySelectorAll('.nav [data-tab]')){
@@ -203,7 +204,7 @@ window.addEventListener('pantry-student-created',e=>{
  const row=e.detail;
  const i=students.findIndex(s=>s.id===row.id);
  if(i>=0)students[i]=row;else students.push(row);
- setStudent(row);nav.click();
+ if(window.PANTRY_CAN_CHECKOUT){setStudent(row);nav.click();}
  status(row.full_name+' ready for checkout.');
 });
 window.addEventListener('pantry-updated',()=>{if(open())load();});
@@ -212,9 +213,13 @@ const observer=new MutationObserver(()=>{
  if(app.classList.contains('hidden')){booted=false;return;}
  if(!booted){
   booted=true;
-  setTimeout(()=>{if(!app.classList.contains('hidden'))nav.click();},0);
+  // Wait for the database's role result before selecting the first tab.
+  // Finance and stocker accounts must never be pushed into checkout.
+  if(window.PANTRY_ROLE_READY&&window.PANTRY_CAN_CHECKOUT&&
+     !document.querySelector('.nav [data-tab].active:not([data-tab="pos"])'))
+    nav.click();
  }
 });
 observer.observe(app,{attributes:true,attributeFilter:['class']});
-if(!app.classList.contains('hidden')){booted=true;nav.click();}
+if(!app.classList.contains('hidden'))booted=true;
 })();
