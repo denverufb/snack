@@ -141,8 +141,7 @@ function showStaffAccounts(){
    '</select></td><td><span class="tag '+(c.active?'green':'')+'">'+(c.active?'Active':'Disabled')+'</span></td>'+
    '<td>'+Number(c.purchase_count||0)+'</td><td>'+cash(c.sales_total)+'</td>'+
    '<td>'+(c.last_sale?esc(new Date(c.last_sale).toLocaleString()):'No purchases')+'</td>'+
-   '<td class="actions"><button class="btn smallbtn" data-cashier-action="preview" data-id="'+c.id+'">Preview</button> '+
-   '<button class="btn smallbtn primary" data-cashier-action="access" data-id="'+c.id+'">Access</button> '+
+   '<td class="actions"><button class="btn smallbtn primary" data-cashier-action="access" data-id="'+c.id+'">Access</button> '+
    '<button class="btn smallbtn" data-cashier-action="history" data-id="'+c.id+'">Purchases</button> '+
    '<button class="btn smallbtn" data-cashier-action="toggle" data-id="'+c.id+'">'+(c.active?'Disable':'Enable')+'</button> '+
    (c.email?'<button class="btn smallbtn" data-cashier-action="reset" data-id="'+c.id+'">Reset password</button>':'')+'</td></tr>'
@@ -350,10 +349,6 @@ $('cashier-rows')?.addEventListener('change',async e=>{
 $('cashier-rows')?.addEventListener('click',async e=>{
  const button=e.target.closest('[data-cashier-action]');if(!button||!window.PANTRY_IS_ADMIN)return;
  const cashier=cashiers.find(c=>c.id===button.dataset.id);if(!cashier)return;
- if(button.dataset.cashierAction==='preview'){
-  window.dispatchEvent(new CustomEvent('pantry-open-staff-preview',{detail:{staffId:cashier.id}}));
-  return;
- }
  if(button.dataset.cashierAction==='access'){
   openStaffAccess(cashier);return;
  }
