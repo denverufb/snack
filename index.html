@@ -398,7 +398,7 @@
 <div><span>Manual points removed (noncash)</span><strong class="small-value" id="finance-taken">0</strong></div>
 <div><span>Unspent student points</span><strong class="small-value" id="finance-unspent">0</strong></div>
 </div>
-<p class="help-panel">Snack sales and payments may differ because of older balances, manual/free points, or an unpaid tab. Cash App and Stripe buttons record confirmed external payments but never charge them.</p>
+<p class="help-panel">Snack sales and money received differ because points are prepaid, balances carry forward and some points are adjusted manually. The administrator’s personal running account is excluded from store revenue and payment totals. Cash App and Stripe selections record an external payment only after you confirm receiving it.</p>
 <h2>Physical cash count</h2><p id="finance-count-summary" class="small">No physical count recorded.</p>
 <div id="finance-cash-count-admin" style="display:none"><label for="finance-count-input">Cash in drawer ($)</label><div class="inline"><input id="finance-count-input" class="field" type="number" min="0" step="0.01" value="234.00" style="max-width:170px"><button id="finance-save-count" class="btn primary" type="button">Record cash count</button></div><p class="small">Prefilled with the $234 you reported. Saving records a count, not a sale or payment.</p></div>
 <section id="finance-legacy-admin" style="display:none;margin-top:20px"><h2>Classify older reloads</h2><p class="small">Older reloads have no identified payment method. Mark them only when you know how they were paid. No balances change.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Student</th><th>Amount</th><th>Payment method</th></tr></thead><tbody id="finance-legacy-rows"><tr><td colspan="4">Loading...</td></tr></tbody></table></div></section><p class="small" id="finance-payment-status" aria-live="polite"></p></section>
@@ -551,9 +551,9 @@
   <script src="pantry-activity.js?v=20261130-6" defer></script>
   <script src="pantry-finance.js?v=20261201-pnl-2" defer></script>
   <script src="pantry-pos.js?v=20261201-roles-2" defer></script>
-  <script src="pantry-finance-overview.js?v=20261201-pnl-2" defer></script>
-  <script src="pantry-pnl.js?v=20261201-pnl-2" defer></script>
-  <script src="pantry-cashapp-review.js?v=20261201-cashapp-1" defer></script>
+  <script src="pantry-finance-overview.js?v=20261201-cashapp-2" defer></script>
+  <script src="pantry-pnl.js?v=20261201-cashapp-2" defer></script>
+  <script src="pantry-cashapp-review.js?v=20261201-cashapp-2" defer></script>
   <script src="pantry-role-preview.js?v=20261201-enter-2" defer></script>
 </body>
 </html>
