@@ -61,6 +61,8 @@
     setConnection('Password update required');
   }
   function setTab(name) {
+    if ((name==='checkout'||name==='pos'||name==='students')&&!window.PANTRY_CAN_CHECKOUT) return;
+    if (name==='snacks'&&!window.PANTRY_CAN_VIEW_SNACKS) return;
     if (name === 'activity' && !window.PANTRY_CAN_VIEW_ACTIVITY) return;
     if (name === 'finances' && !window.PANTRY_CAN_VIEW_FINANCES) return;
     if (name === 'admin' && !window.PANTRY_IS_ADMIN) return;
