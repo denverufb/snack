@@ -87,6 +87,20 @@ function simulatedPage(tab,access){
   clone.querySelector('#finance-cash-count-admin')?.remove();
   clone.querySelector('#finance-legacy-admin')?.remove();
   clone.querySelector('#admin-only-note')?.remove();
+  // Personal account terminology belongs only to the owner's Admin area.
+  clone.querySelectorAll('p').forEach(node=>{
+   if(node.textContent?.includes('unpaid tab')){
+    node.textContent=node.textContent.replace('unpaid tab','unpaid account balance');
+   }
+  });
+ }
+ if(tab==='finance-overview'){
+  const info=clone.querySelector('#overview-status');
+  if(info)info.textContent='Read-only account preview. Current totals appear when the employee signs in.';
+  const activity=clone.querySelector('#overview-activity-rows');
+  if(activity&&/Loading activity/.test(activity.textContent||'')){
+   activity.innerHTML='<tr><td colspan="4">Recent activity displays here when the report is loaded.</td></tr>';
+  }
  }
  if(tab==='activity'){
   clone.querySelectorAll('[data-cashier-action],[data-remove-entry]').forEach(node=>node.remove());
