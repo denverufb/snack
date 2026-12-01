@@ -91,21 +91,19 @@ async function refresh(){
  if(loading){queued=true;return;}
  loading=true;
  try{
+  // Show actual sales profit even if the new repayment migration is pending.
+  if(full)db.rpc('get_snack_finances').then(({data,error})=>{
+   if(!error)showAmount('finance-hero-profit',data?.gross_profit);
+  }).catch(()=>{});
+  if(summary)db.rpc('get_pantry_finance_overview').then(({data,error})=>{
+   if(!error)showAmount('overview-profit-hero',data?.gross_profit);
+  }).catch(()=>{});
   const [school,cash]=await Promise.all([
    db.rpc('get_pantry_school_finances'),db.rpc('get_pantry_liquid_cash')
   ]);
   if(school.error)throw school.error;
   if(cash.error)throw cash.error;
   renderSchool(school.data||{},cash.data||{});
-  // Profit is from sales less COGS, not loan repayment accounting.
-  if(full){
-   const {data,error}=await db.rpc('get_snack_finances');
-   if(!error)showAmount('finance-hero-profit',data?.gross_profit);
-  }
-  if(summary){
-   const {data,error}=await db.rpc('get_pantry_finance_overview');
-   if(!error)showAmount('overview-profit-hero',data?.gross_profit);
-  }
  }catch(error){
   const text='Activate the school ledger with SCHOOL_BALANCE_REPAYMENTS_UPGRADE.sql. '+error.message;
   display('finance-school-status',text);
@@ -152,7 +150,7 @@ form?.addEventListener('submit',async event=>{
   pendingRepayment=null;
   form.reset();
   await refresh();
-  display('finance-school-status','Recorded '+money(amount)+' paid to school. Remaining: '+money(data.remaining)+'.');
+  display('finance-school-status','Recorded '+money(amount)+' paid to school. Remaining: '+$('finance-school-remaining').textContent+'.');
   window.dispatchEvent(new Event('pantry-updated'));
  }catch(error){
   display('finance-school-status','Payment was not confirmed: '+error.message+
