@@ -12,10 +12,12 @@ async function updateLiquidCash(){
  if(error){value.textContent='—';detail.textContent='Run LIQUID_CASH_234_RUN_ONCE.sql to activate cash count';return;}
  if(!data?.available){value.textContent='—';detail.textContent='No counted cash balance recorded yet';return;}
  value.textContent=usd(data.liquid_cash);
- detail.textContent='Counted '+usd(data.last_count)+' · +'+usd(data.cash_since_count)+
- ' cash received · -'+usd(data.cash_school_repayments||0)+' school cash repayments since '+
+ detail.textContent='Counted '+usd(data.last_count)+
+ ' + '+usd(data.cash_since_count)+' cash received'+
+ ' - '+usd(data.cash_school_repayments||0)+' paid to school'+
+ ' - '+usd(data.cash_operating_expenses||0)+' cash operating expenses since '+
  new Date(data.last_count_at).toLocaleString()+
- '. Recount after other withdrawals or expenses.';
+ '. Recount after any other cash movements.';
 }
 let financeLoaded=false,financeBusy=false;
 const baseCatalog=[['Pringles',27,13.98,1],['Nerd Clusters',24,29.53,2],['Rice Krispies',40,10.99,1],['Mothers Circus',30,15.64,1],['Miss Vickies',28,18.49,2],['Goldfish',30,15.99,1],['Chip Pack',40,22.43,2],['Gushers',42,22.95,2],['Welches',80,16,1],['Veggie Straw',24,32,2],['Oreo',60,18.65,1],['Skinny Pop',30,18.20,1],['Yoggies',30,23.99,1],['Skittles and Starbursts',30,27.99,2],['Blakes Bars',24,29.99,2]];
