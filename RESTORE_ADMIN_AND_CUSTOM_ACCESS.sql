@@ -332,14 +332,14 @@ END;
 $fn$;
 
 -- Keep the personal-tab ledger private to the primary administrator.
--- Overview accounts receive aggregate "Account sale" events only.
+-- Overview accounts receive anonymous generic payment labels only.
 DO $label$
 DECLARE f regprocedure; original text; revised text;
 BEGIN
  f:=to_regprocedure('public.get_pantry_finance_overview()');
  IF f IS NOT NULL THEN
   original:=pg_get_functiondef(f::oid);
-  revised:=replace(original,'''Tab''','''Account sale''');
+  revised:=replace(original,'''Tab''','''Other payment''');
   IF revised<>original THEN EXECUTE revised; END IF;
  END IF;
 END;
