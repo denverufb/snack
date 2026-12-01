@@ -7,9 +7,8 @@ const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n||0).toFixed(2);
 const label=m=>({points:'Points',cash:'Cash',cash_app:'Cash App',stripe:'Stripe'}[m]||m);
-const icons=n=>/pringles|dorito|lays|chip|sun chip|cheeto|pretzel/i.test(n)?'🥔':/starburst|skittle|nerd|gusher|welch/i.test(n)?'🍬':/bar|krispie|cookie|oreo|blake/i.test(n)?'🍪':'🥨';
 let students=[],snacks=[],student=null,cart=[],mode='points',tender='cash',busy=false,booted=false,loading=false,pendingReload=null;
-const status=(msg,bad=false)=>{const node=$('pos-status');node.textContent=msg;node.style.color=bad?'#b32633':'#186247';};
+const status=(msg,bad=false)=>{const node=$('pos-status');node.textContent=msg;node.style.color=bad?'#fca5a5':'#86efac';};
 const open=()=>!$('tab-pos').classList.contains('hidden')&&!$('app').classList.contains('hidden');
 async function rpc(name,args){
  const {data,error}=await db.rpc(name,args||{});
@@ -23,14 +22,12 @@ function setStudent(row){
  }
  student=row?{...row}:null;
  render();
- $('pos-search-student').value='';
- $('pos-search-results').innerHTML='';
  if(open())$('pos-scan').focus({preventScroll:true});
 }
 function render(){
  $('pos-user').innerHTML=student?
    '<div><strong>'+escape(student.full_name)+'</strong><small>Student ID linked</small></div><div class="pos-balance">'+Number(student.points||0)+' pts</div>':
-   '<div><strong>No student selected</strong><small>Scan ID or search below</small></div><div class="pos-balance">0 pts</div>';
+   '<div><strong>No student selected</strong><small>Scan student ID to begin</small></div><div class="pos-balance">0 pts</div>';
  $('pos-cart').innerHTML=cart.length?cart.map((x,i)=>
    '<div class="pos-line"><div><strong>'+escape(x.name)+'</strong><div class="small">'+money(x.price)+'</div></div>'+
    '<button class="btn smallbtn" type="button" data-pos-remove="'+i+'">Remove</button></div>'
@@ -39,16 +36,6 @@ function render(){
  $('pos-charge').disabled=!student||!cart.length||busy;
  $('pos-charge').textContent=busy?'Processing...':
    mode==='points'?'Charge points':'Record '+label(mode)+' sale';
- renderProducts();
-}
-function renderProducts(){
- const q=$('pos-product-search').value.trim().toLowerCase();
- const filtered=snacks.filter(x=>x.active&&x.stock!==0&&(x.name+' '+x.barcode).toLowerCase().includes(q));
- $('pos-products').innerHTML=filtered.slice(0,45).map(x=>
-   '<button class="pos-product" type="button" data-pos-product="'+escape(x.barcode)+'">'+
-   '<span>'+icons(x.name)+'</span><strong>'+escape(x.name)+'</strong>'+
-   '<div><b>'+money(x.price)+'</b> <small>· '+(x.stock==null?'In stock':x.stock+' left')+'</small></div></button>'
- ).join('')||'<p class="small">No products found</p>';
 }
 async function load(){
  if(loading)return;
@@ -70,29 +57,24 @@ async function load(){
  }catch(e){status('Could not load POS data: '+e.message,true);}
  finally{loading=false;}
 }
-function search(){
- const q=$('pos-search-student').value.trim().toLowerCase();
- $('pos-search-results').innerHTML=q.length>0?students.filter(x=>x.active&&(x.full_name+' '+x.barcode).toLowerCase().includes(q)).slice(0,6).map(x=>
-   '<button type="button" data-pos-student="'+escape(x.barcode)+'">'+escape(x.full_name)+' · '+Number(x.points||0)+' pts</button>'
- ).join(''):'';
-}
 function addProduct(sn){
- if(!student){status('Select or register a student first.',true);return;}
- if(busy){status('Checkout is processing.',true);return;}
+ if(!student){status('Scan a student ID first.',true);return;}
+ if(busy&&mode!=='points'){status('Finish the current payment first.',true);return;}
  const inCart=cart.filter(x=>x.barcode===sn.barcode).length;
  if(sn.stock!==null&&inCart>=sn.stock){status('Not enough '+sn.name+' remaining.',true);return;}
  cart.push({barcode:sn.barcode,name:sn.name,price:Number(sn.price),requestId:crypto.randomUUID()});
- status(sn.name+' added.');
+ status(mode==='points'?'Charging '+sn.name+'...':sn.name+' added to sale.');
  render();
+ if(mode==='points'&&!busy)void charge(true);
  if(open())$('pos-scan').focus({preventScroll:true});
 }
-async function charge(){
+async function charge(automatic=false){
  if(busy||!student||!cart.length)return;
  const total=cart.reduce((n,x)=>n+x.price,0);
  const confirmation=mode==='points'
   ?'Charge '+money(total)+' in points to '+student.full_name+'?'
   :'Confirm '+label(mode)+' payment of '+money(total)+' already received from '+student.full_name+'?';
- if(!confirm(confirmation))return;
+ if(!(automatic&&mode==='points')&&!confirm(confirmation))return;
  busy=true;render();
  let done=0;
  try{
@@ -110,7 +92,7 @@ async function charge(){
    cart.shift();done++;
    render();
   }
-  status(done+' item'+(done===1?'':'s')+' sold using '+label(mode)+'.');
+  status('✓ '+done+' item'+(done===1?'':'s')+' sold using '+label(mode)+'. Ready for next scan.');
   window.dispatchEvent(new Event('pantry-updated'));
  }catch(e){
   status('Confirmed '+done+' item(s); next item not confirmed: '+e.message+'. Retry with the remaining items.',true);
@@ -172,28 +154,14 @@ $('pos-scan').addEventListener('keydown',e=>{
  if(sn){addProduct(sn);return;}
  status('Barcode not registered: '+code,true);
 });
-$('pos-search-student').addEventListener('input',search);
-$('pos-search-results').addEventListener('click',e=>{
- const btn=e.target.closest('[data-pos-student]');
- if(!btn)return;
- const st=students.find(x=>x.barcode===btn.dataset.posStudent);
- if(st){setStudent(st);status(st.full_name+' selected.');}
-});
-$('pos-products').addEventListener('click',e=>{
- const btn=e.target.closest('[data-pos-product]');
- if(!btn)return;
- const sn=snacks.find(x=>x.barcode===btn.dataset.posProduct);
- if(sn)addProduct(sn);
-});
-$('pos-product-search').addEventListener('input',renderProducts);
 $('pos-cart').addEventListener('click',e=>{
  const btn=e.target.closest('[data-pos-remove]');
  if(!btn||busy)return;
  cart.splice(Number(btn.dataset.posRemove),1);render();
 });
 $('pos-empty-cart').addEventListener('click',()=>{if(!busy){cart=[];render();}});
-$('pos-clear-student').addEventListener('click',()=>setStudent(null));
-$('pos-charge').addEventListener('click',charge);
+$('pos-reset-student').addEventListener('click',()=>{if(!busy){cart=[];setStudent(null);status('Ready for the next student.');}});
+$('pos-charge').addEventListener('click',()=>charge(false));
 for(const btn of document.querySelectorAll('[data-pos-mode]')){
  btn.addEventListener('click',()=>{
   if(busy)return;
