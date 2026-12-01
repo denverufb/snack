@@ -63,7 +63,7 @@ BEGIN
     'kind',r.receipt_kind,'id',r.receipt_id,'date',r.created_at,
     'student',r.student,'item',r.description,'amount',r.amount,
     'payment_method',r.payment_method,'evidence',n.evidence_note
-  ) ORDER BY r.created_at DESC),'[]'::jsonb)
+  ) ORDER BY r.created_at DESC) FILTER (WHERE r.receipt_id IS NOT NULL),'[]'::jsonb)
  ) INTO answer
  FROM receipts r LEFT JOIN latest_note n
  ON n.receipt_kind=r.receipt_kind AND n.receipt_id=r.receipt_id;
