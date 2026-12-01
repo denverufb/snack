@@ -184,12 +184,39 @@ $('cashier-form')?.addEventListener('submit',async e=>{
  if(password.length<12||password.length>72){status.textContent='Temporary password must be 12 to 72 characters.';return;}
  const button=$('cashier-create');button.disabled=true;status.textContent='Creating the secure cashier login...';
  try{
-  const {data,error}=await db.functions.invoke('create-cashier',{body:{display_name:displayName,email,password}});
+  const {data:sessionResult,error:sessionError}=await db.auth.getSession();
+  const session=sessionResult?.session;
+  if(sessionError||!session?.access_token){
+   throw new Error('Your login has expired. Sign out and back in as administrator.');
+  }
+  const {data,error}=await db.functions.invoke('create-cashier',{
+    headers:{Authorization:'Bearer '+session.access_token},
+    body:{display_name:displayName,email,password}
+  });
   if(error){
-   let message=error.message;
-   try{const body=await error.context.clone().json();message=body.error||message;}catch(_ignored){}
+   const context=error.context;
+   let message=error.message||'Cashier account could not be created.';
+   if(context&&typeof context.clone==='function'){
+    try{
+     const body=await context.clone().json();
+     message=body.error||body.message||message;
+    }catch(_ignored){}
+   }
+   const code=Number(context?.status)||0;
+   if(code===404){
+    message='The create-cashier Edge Function is not deployed in Supabase. Open Edge Functions and deploy it.';
+   }else if(code===401&&/non-2xx|jwt|invalid token/i.test(message)){
+    message='Supabase rejected authentication (401). Sign in again, then check that create-cashier is deployed with legacy JWT verification OFF.';
+   }else if(code===403&&/non-2xx/i.test(message)){
+    message='Access denied (403). Sign in with the administrator account and verify its staff role.';
+   }else if(error.name==='FunctionsFetchError'){
+    message='Could not reach the create-cashier Edge Function. Check that it is deployed in your Supabase project and that browser CORS requests are allowed.';
+   }else if(error.name==='FunctionsRelayError'){
+    message='Supabase could not route the request to create-cashier. Check its deployment and Edge Function logs.';
+   }
    throw new Error(message);
   }
+  if(!data?.cashier?.id)throw new Error('No cashier was returned by Supabase. Review the function logs before retrying.');
   e.target.reset();
   const createdName=data?.cashier?.display_name||displayName;
   await loadCashiers();
