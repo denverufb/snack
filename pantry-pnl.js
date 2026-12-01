@@ -90,6 +90,8 @@ function pnlRender(data){
  set('pnl-units',String(data.units_sold??0));
  set('pnl-margin',data.gross_margin_pct===null?'—':Number(data.gross_margin_pct).toFixed(1)+'%');
  set('finance-hero-profit',net===null?'—':signed(Number(net)));
+ const label=document.querySelector('#tab-finances .finance-hero-profit .finance-hero-label');
+ if(label)label.textContent=data.period==='month'?'NET OPERATING PROFIT · THIS MONTH':'NET OPERATING PROFIT · ALL RECORDED TIME';
  const hero=document.querySelector('.finance-hero-profit');
  hero?.classList.toggle('negative',net!==null&&Number(net)<0);
  const warnings=[];
