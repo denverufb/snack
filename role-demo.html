@@ -136,8 +136,14 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 <section class="page" id="page-finances"><div class="card-head"><div><h1>Finances</h1><p class="muted">Full financial reporting. No edit controls.</p></div><span class="demo-pill">Read only</span></div><div class="school-hero-grid">
  <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-cash">—</strong><p>Estimated cash in the practice drawer</p></div>
  <div class="school-hero owed"><span>OWED TO SCHOOL</span><strong id="demo-school-due">—</strong><p>School balance remaining after repayments</p></div>
- <div class="school-hero profit"><span>NET OPERATING PROFIT</span><strong id="demo-gross-profit">—</strong><p>Sales less COGS and recorded operating expenses</p></div>
-</div><section class="cash-net"><div><span>Cash after paying the school</span><strong id="demo-net-cash">—</strong></div><p>Estimated cash less unpaid school balance. This is not net profit.</p></section><section class="card demo-pnl"><p class="pnl-tag">STATEMENT OF OPERATIONS</p><h2>Profit & Loss (P&L)</h2>
+ <div class="school-hero profit"><span>NET MONEY AFTER SCHOOL DEBT</span><strong id="demo-gross-profit">—</strong><p>Cash plus verified Cash App balance less school debt</p></div>
+</div><section class="cash-net"><div><span>Available funds after school debt</span><strong id="demo-net-cash">—</strong></div><p>Estimated cash less unpaid school balance. This is not net profit.</p></section><section class="card"><h2>Cash App balance snapshot (practice)</h2>
+<p class="muted">Cash App receipts are not the same as wallet money available. Verify the balance separately.</p>
+<div class="card-head"><strong id="demo-wallet-balance" style="font-size:24px;color:#098454">Not recorded</strong><span class="demo-pill">Practice only</span></div>
+<div id="demo-wallet-admin" style="display:none"><form id="demo-wallet-form" class="inline">
+<input id="demo-wallet-amount" type="number" min="0" step=".01" max="100000" class="field" placeholder="Verified Cash App available balance" required style="max-width:280px">
+<button type="submit" class="btn primary">Record practice balance</button></form></div>
+<p class="note" id="demo-wallet-note">Enter $105 only if you're testing the reported November 30 balance scenario.</p></section><section class="card demo-pnl"><p class="pnl-tag">STATEMENT OF OPERATIONS</p><h2>Profit & Loss (P&L)</h2>
 <div class="demo-pnl-line"><span>Snack sales</span><strong id="demo-pnl-sales">—</strong></div>
 <div class="demo-pnl-line"><span>− Cost of goods sold</span><strong id="demo-pnl-cogs">—</strong></div>
 <div class="demo-pnl-line featured"><span>= Gross profit</span><strong id="demo-pnl-gross">—</strong></div>
@@ -168,8 +174,8 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 <section class="page" id="page-overview"><div class="card-head"><div><h1>Finance Overview</h1><p class="muted">Your simplified finance screen, with activity included.</p></div><span class="demo-pill">View only</span></div><div class="school-hero-grid">
  <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-overview-cash">—</strong><p>Cash in practice drawer, adjusted for payments</p></div>
  <div class="school-hero owed"><span>STILL OWED TO SCHOOL</span><strong id="demo-overview-debt">—</strong><p>Started at $282.11</p></div>
- <div class="school-hero profit"><span>NET OPERATING PROFIT</span><strong id="demo-overview-profit">—</strong><p>Revenue minus COGS and operating costs</p></div>
-</div><section class="cash-net"><div><span>Cash minus school balance</span><strong id="demo-overview-net">—</strong></div><p>Cash coverage is not net profit.</p></section><section class="card demo-pnl"><p class="pnl-tag">READ-ONLY PROFIT & LOSS</p><h2>P&L summary</h2>
+ <div class="school-hero profit"><span>NET MONEY AFTER SCHOOL DEBT</span><strong id="demo-overview-profit">—</strong><p>Cash plus verified Cash App balance less school debt</p></div>
+</div><section class="cash-net"><div><span>Available funds after school debt</span><strong id="demo-overview-net">—</strong></div><p>Cash coverage is not net profit.</p></section><section class="card demo-pnl"><p class="pnl-tag">READ-ONLY PROFIT & LOSS</p><h2>P&L summary</h2>
 <div class="demo-pnl-line"><span>Snack sales</span><strong id="demo-overview-sales">—</strong></div>
 <div class="demo-pnl-line"><span>− Cost of goods sold</span><strong id="demo-overview-cogs">—</strong></div>
 <div class="demo-pnl-line featured"><span>= Gross profit</span><strong id="demo-overview-gross">—</strong></div>
