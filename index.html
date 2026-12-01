@@ -144,6 +144,37 @@
 @media(max-width:850px){.finance-hero-grid{grid-template-columns:1fr}.finance-hero{min-height:140px}.school-repay-form form{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-net-position{align-items:start;flex-direction:column}}
 @media(max-width:520px){.school-repay-form form{grid-template-columns:1fr}}
 
+.pnl-statement{border:1px solid #bddece;background:linear-gradient(160deg,#fbfffd,#ffffff)}
+.pnl-statement .heading-row{align-items:flex-end;margin-bottom:18px}
+.pnl-statement .heading-row h2{margin:5px 0 6px;font-size:25px;letter-spacing:-.5px}
+.pnl-eyebrow{margin:0;color:#138967;letter-spacing:1.8px;font-size:11px;font-weight:900}
+.pnl-statement .heading-row label{margin-bottom:6px}
+.pnl-statement-lines{border:1px solid #dbe7e4;border-radius:15px;overflow:hidden;background:#fff}
+.pnl-line{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 19px;border-bottom:1px solid #edf2f0}
+.pnl-line:last-child{border-bottom:0}
+.pnl-line>div>strong{font-size:15px;display:block;color:#183c4b}
+.pnl-line>div>small{font-size:12px;display:block;color:#6b8590;margin-top:4px}
+.pnl-line>strong{font-size:24px;color:#163d4b;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.pnl-line.pnl-deduct>strong{color:#af602b}
+.pnl-line.pnl-highlight{background:#eff7fc}
+.pnl-line.pnl-highlight>strong{color:#0e6593}
+.pnl-line.pnl-final{background:#093f35;color:#fff;padding:22px 19px}
+.pnl-line.pnl-final>div>strong{color:#fff;font-size:19px}
+.pnl-line.pnl-final>div>small{color:#cde9da}
+.pnl-line.pnl-final>strong{font-size:34px;color:#99f0c7}
+.pnl-small-label{display:block;color:#83d5ae;font-weight:850;font-size:10px;letter-spacing:1.5px;margin-bottom:5px}
+.pnl-insights{display:flex;flex-wrap:wrap;gap:12px;margin-top:13px}
+.pnl-insights span{border:1px solid #e0e9e6;background:#f5faf7;border-radius:99px;padding:8px 11px;color:#416454;font-size:12px}
+.pnl-note{color:#617b89;background:#f1f7fa;border-radius:10px;padding:12px 14px;font-size:12px;line-height:1.55;margin-top:15px}
+.pnl-note.warn{background:#fff6e9;color:#8c5a20}
+.pnl-expense-form{background:#f6fbf9;border:1px solid #deece6;border-radius:13px;padding:17px;margin:15px 0}
+.pnl-expense-form form{display:grid;grid-template-columns:minmax(110px,.7fr) minmax(150px,1.2fr) minmax(125px,1fr) minmax(160px,1.4fr) auto;gap:10px;align-items:end}
+.pnl-expense-form form>button{align-self:end}
+.pnl-expense-form label{font-size:12px;margin-bottom:6px}
+.finance-hero-profit.negative{background:linear-gradient(125deg,#71312b,#ac4a3e)}
+@media(max-width:1050px){.pnl-expense-form form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.pnl-statement .heading-row{flex-direction:column;align-items:stretch}.pnl-line{padding:13px}.pnl-line>div>strong{font-size:13px}.pnl-line>div>small{font-size:11px}.pnl-line>strong{font-size:20px}.pnl-line.pnl-final>strong{font-size:27px}.pnl-expense-form form{grid-template-columns:1fr}}
+
   </style>
 </head>
 <body>
@@ -227,11 +258,54 @@
   <p>Original balance: <b id="finance-school-original">$282.11</b> · Repaid: <b id="finance-school-repaid">$0.00</b></p>
  </section>
  <section class="finance-hero finance-hero-profit">
-  <span class="finance-hero-label">GROSS PROFIT FROM SNACK SALES</span>
+  <span class="finance-hero-label">NET OPERATING PROFIT · ALL RECORDED TIME</span>
   <strong id="finance-hero-profit">—</strong>
-  <p>Sales minus cost of snacks sold. Does not include all operating expenses.</p>
+  <p>Sales minus cost of sold snacks and recorded operating expenses. This may be incomplete if costs or expenses are missing.</p>
  </section>
 </div>
+<section class="card pnl-statement" id="finance-pnl-section">
+ <div class="heading-row"><div>
+  <p class="pnl-eyebrow">STATEMENT OF OPERATIONS</p>
+  <h2>Profit & Loss (P&L)</h2>
+  <p class="small">How much the store earned from selling snacks, after the cost of snacks sold and other recorded business expenses.</p>
+  </div>
+  <div><label for="pnl-period">Reporting period</label>
+   <select class="field" id="pnl-period"><option value="all">All recorded time</option><option value="month">This month</option></select></div>
+ </div>
+ <div class="pnl-statement-lines">
+  <div class="pnl-line"><div><strong>Snack sales revenue</strong><small>Snack purchases, including purchases with prepaid points</small></div><strong id="pnl-sales">—</strong></div>
+  <div class="pnl-line pnl-deduct"><div><strong>Cost of goods sold (COGS)</strong><small>What the snacks you already sold cost to buy</small></div><strong id="pnl-cogs">—</strong></div>
+  <div class="pnl-line pnl-highlight"><div><strong>Gross profit</strong><small>Sales revenue minus cost of goods sold</small></div><strong id="pnl-gross">—</strong></div>
+  <div class="pnl-line pnl-deduct"><div><strong>Other operating expenses</strong><small>Supplies, payment fees, marketing and other recorded costs</small></div><strong id="pnl-expenses">—</strong></div>
+  <div class="pnl-line pnl-final"><div><span class="pnl-small-label">BOTTOM LINE</span><strong>Net operating profit (recorded)</strong><small>Gross profit minus other recorded expenses</small></div><strong id="pnl-net">—</strong></div>
+ </div>
+ <div class="pnl-insights"><span><strong id="pnl-units">—</strong> units sold</span>
+ <span><strong id="pnl-margin">—</strong> gross margin</span>
+ <span>School loan principal payments are <strong>not</strong> a second expense</span></div>
+ <p id="pnl-status" class="pnl-note" aria-live="polite">Loading P&L report...</p>
+</section>
+<section class="card" id="pnl-expense-section">
+ <div class="heading-row"><div><h2>Other business expenses</h2><p class="small">Record expenses actually paid, so the P&L shows a more complete net profit. Do not enter inventory cost or school debt repayments again.</p></div></div>
+ <div id="pnl-expense-admin" class="pnl-expense-form" style="display:none">
+  <form id="pnl-expense-form">
+   <div><label for="pnl-expense-amount">Amount paid ($)</label><input id="pnl-expense-amount" class="field" type="number" required min="0.01" step="0.01" placeholder="0.00"></div>
+   <div><label for="pnl-expense-category">Expense category</label><select id="pnl-expense-category" class="field">
+     <option value="supplies">Supplies (not snack inventory)</option><option value="fees">Payment processing fees</option>
+     <option value="marketing">Marketing</option><option value="equipment">Equipment expense</option>
+     <option value="rent">Rent or space</option><option value="other">Other operating costs</option>
+   </select></div>
+   <div><label for="pnl-expense-method">Paid using</label><select id="pnl-expense-method" class="field">
+    <option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="stripe">Stripe</option><option value="other">Other funds</option>
+   </select></div>
+   <div><label for="pnl-expense-note">Description</label><input id="pnl-expense-note" class="field" maxlength="250" placeholder="What did you pay for?"></div>
+   <button type="submit" class="btn primary" id="pnl-expense-save">Record expense</button>
+  </form>
+ </div>
+ <h3>Recent recorded operating expenses</h3>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Category</th><th>Paid using</th><th>Amount</th><th>Description</th></tr></thead>
+  <tbody id="pnl-expense-rows"><tr><td colspan="5">No expenses recorded yet</td></tr></tbody></table></div>
+ <p class="small" id="pnl-expense-status" aria-live="polite"></p>
+</section>
 <section class="finance-net-position">
  <div><span>Cash after covering school balance</span><strong id="finance-net-school-cash">—</strong></div>
  <p id="finance-net-school-explain">Cash on hand minus the amount still owed. This is a cash coverage check, not net profit.</p>
@@ -416,6 +490,7 @@
   <script src="pantry-finance.js?v=20261130-9" defer></script>
   <script src="pantry-pos.js?v=20261201-roles-2" defer></script>
   <script src="pantry-finance-overview.js?v=20261201-roles-1" defer></script>
+  <script src="pantry-pnl.js?v=20261201-pnl-1" defer></script>
   <script src="pantry-school-finance.js?v=20261201-school-1" defer></script>
   <script src="pantry-role-preview.js?v=20261201-enter-2" defer></script>
 </body>
