@@ -1,12 +1,17 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const siteOrigin = Deno.env.get('SITE_ORIGIN') ?? 'https://denverufb.github.io'
+// SITE_ORIGIN may be configured as a full URL, including /snack/.
+// Compare just the origin sent by the browser's Origin header.
+const configuredOrigin = Deno.env.get('SITE_ORIGIN') || 'https://denverufb.github.io'
+let siteOrigin = 'https://denverufb.github.io'
+try { siteOrigin = new URL(configuredOrigin).origin } catch { /* keep safe default */ }
 
 function corsHeaders(origin: string | null) {
   return {
     'Access-Control-Allow-Origin': origin === siteOrigin ? origin : siteOrigin,
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-retry-count, traceparent, tracestate, baggage, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Max-Age': '3600',
     'Vary': 'Origin',
   }
 }
