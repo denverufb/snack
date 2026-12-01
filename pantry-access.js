@@ -181,13 +181,13 @@ async function syncRole(){
   const isAdmin=role==='admin';
   applyAccess({
    isAdmin,
-   canViewActivity:result.can_view_activity===true,
-   canViewFinances:result.can_view_finances===true,
-   canCheckout:result.can_checkout===true,
-   canViewStudents:result.can_view_students===true,
-   canViewSnacks:result.can_view_snacks===true,
-   canManageStock:result.can_manage_stock===true,
-   canViewSummary:result.can_view_finance_summary===true,
+   canViewActivity:isAdmin||result.can_view_activity===true,
+   canViewFinances:isAdmin||result.can_view_finances===true,
+   canCheckout:isAdmin||result.can_checkout===true,
+   canViewStudents:isAdmin||result.can_view_students===true,
+   canViewSnacks:isAdmin||result.can_view_snacks===true,
+   canManageStock:isAdmin||result.can_manage_stock===true,
+   canViewSummary:isAdmin||result.can_view_finance_summary===true,
    ready:true
   });
   if(isAdmin)loadAdminData();
