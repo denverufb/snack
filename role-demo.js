@@ -43,7 +43,7 @@ const state={
    snack:'Skittles',method:'stripe',amount:2,cost:.93}
  ],
  selected:null,mode:'points',tender:'cash',cart:[],current:null,
- adminMode:'points',drawerSample:234,schoolOpening:282.11,schoolPayments:[],operatingExpenses:[]
+ adminMode:'points',drawerSample:234,schoolOpening:282.11,schoolPayments:[],operatingExpenses:[],cashAppBalance:null
 };
 let currentRole=role;
 function status(id,msg,bad=false){
@@ -295,13 +295,13 @@ function financials(){
 }
 function renderFinances(){
  const f=financials();
- const margin=f.liquid-f.schoolRemaining;
+ const margin=f.liquid+(state.cashAppBalance===null?0:state.cashAppBalance)-f.schoolRemaining;
  for(const [id,value] of Object.entries({
   'demo-cash':fmt(f.liquid),'demo-overview-cash':fmt(f.liquid),
   'demo-school-due':fmt(f.schoolRemaining),
   'demo-overview-debt':fmt(f.schoolRemaining),
-  'demo-gross-profit':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
-  'demo-overview-profit':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
+  'demo-gross-profit':(margin<0?'−':'')+fmt(Math.abs(margin)),
+  'demo-overview-profit':(margin<0?'−':'')+fmt(Math.abs(margin)),
   'demo-pnl-sales':fmt(f.revenue),
   'demo-pnl-cogs':'−'+fmt(f.costs),
   'demo-pnl-gross':fmt(f.profit),
@@ -324,6 +324,9 @@ function renderFinances(){
   fmt(f.schoolRemaining)+' remaining';
  $('demo-overview-school-info').textContent=$('demo-school-summary').textContent;
  $('demo-repay-admin').style.display=currentRole==='admin'?'':'none';
+ $('demo-wallet-admin').style.display=currentRole==='admin'?'':'none';
+ $('demo-wallet-balance').textContent=state.cashAppBalance===null?'Not verified':fmt(state.cashAppBalance);
+ $('demo-wallet-note').textContent=state.cashAppBalance===null?'Cash-only net shown until a practice Cash App balance is entered.':'Net available money now includes the entered practice Cash App balance.';
  $('demo-expense-admin').style.display=currentRole==='admin'?'':'none';
  $('demo-expenses').innerHTML=state.operatingExpenses.map(x=>
   '<tr><td>'+when(x.date)+'</td><td>'+escapeHtml(x.note)+'</td><td>'+payLabel(x.method)+'</td><td>'+fmt(x.amount)+'</td></tr>').join('')||
@@ -490,6 +493,13 @@ $('demo-expense-form').addEventListener('submit',e=>{
  addEvent('expense','Store operating costs',note,method,-amount,0);
  status('demo-expense-status','Practice expense of '+fmt(amount)+' recorded. Net profit updated.');
  $('demo-expense-form').reset();
+ renderAll();
+});
+$('demo-wallet-form').addEventListener('submit',e=>{
+ e.preventDefault();if(currentRole!=='admin')return;
+ const amount=Number($('demo-wallet-amount').value);
+ if(!Number.isFinite(amount)||amount<0||Math.abs(amount*100-Math.round(amount*100))>.00001)return;
+ state.cashAppBalance=amount;
  renderAll();
 });
 $('owner-mode').addEventListener('change',e=>{state.adminMode=e.target.value});
