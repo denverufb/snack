@@ -175,6 +175,18 @@
 @media(max-width:1050px){.pnl-expense-form form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.pnl-statement .heading-row{flex-direction:column;align-items:stretch}.pnl-line{padding:13px}.pnl-line>div>strong{font-size:13px}.pnl-line>div>small{font-size:11px}.pnl-line>strong{font-size:20px}.pnl-line.pnl-final>strong{font-size:27px}.pnl-expense-form form{grid-template-columns:1fr}}
 
+.cashapp-review-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:12px 0 17px}
+.cashapp-review-controls label{font-size:12px;margin-bottom:6px}
+.cashapp-review-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.cashapp-review-kpis>div{border:1px solid #dcebe3;border-radius:12px;background:#f5faf7;padding:13px;min-width:0}
+.cashapp-review-kpis span,.cashapp-review-kpis small{display:block;color:#5a7770;font-size:11px;line-height:1.5}
+.cashapp-review-kpis strong{font-size:25px;color:#0f6854;display:block;margin:6px 0}
+#cashapp-review-rows td{font-size:12px}
+.cashapp-reclassify{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cashapp-reclassify button{background:#0b955e;border-color:#0b955e;color:#fff}
+.finance-hero-profit{background:linear-gradient(125deg,#144a53,#117a73)}
+.finance-hero-profit.negative{background:linear-gradient(125deg,#7b302c,#a7483d)}
+@media(max-width:730px){.cashapp-review-kpis{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -258,9 +270,9 @@
   <p>Original balance: <b id="finance-school-original">$282.11</b> · Repaid: <b id="finance-school-repaid">$0.00</b></p>
  </section>
  <section class="finance-hero finance-hero-profit">
-  <span class="finance-hero-label">NET OPERATING PROFIT · ALL RECORDED TIME</span>
+  <span class="finance-hero-label">NET MONEY AFTER SCHOOL DEBT</span>
   <strong id="finance-hero-profit">—</strong>
-  <p>Sales minus cost of sold snacks and recorded operating expenses. This may be incomplete if costs or expenses are missing.</p>
+  <p id="finance-net-hero-caption">Cash on hand minus school debt. Add your verified Cash App balance to include it.</p>
  </section>
 </div>
 <section class="card pnl-statement" id="finance-pnl-section">
@@ -307,7 +319,7 @@
  <p class="small" id="pnl-expense-status" aria-live="polite"></p>
 </section>
 <section class="finance-net-position">
- <div><span>Cash after covering school balance</span><strong id="finance-net-school-cash">—</strong></div>
+ <div><span>Available money after covering school balance</span><strong id="finance-net-school-cash">—</strong></div>
  <p id="finance-net-school-explain">Cash on hand minus the amount still owed. This is a cash coverage check, not net profit.</p>
 </section><div class="heading-row"><div><h1>Panther Pantry finances</h1><p class="lead">Cash, money owed, snack earnings, inventory and school repayments</p></div><button class="btn" id="finance-refresh" type="button">Refresh</button></div>
 <div class="stats">
@@ -339,6 +351,42 @@
  <tbody id="finance-school-history"><tr><td colspan="4">No school payments recorded yet</td></tr></tbody></table></div>
  <p class="small" id="finance-school-status" aria-live="polite"></p>
 </section>
+<section class="card" id="finance-cashapp-account">
+ <div class="heading-row"><div><h2>Cash App money available</h2>
+  <p class="small">Your actual Cash App account balance is different from Cash App payments received. Confirm it separately, so the net available-money figure is accurate.</p></div>
+  <div><text></text><strong id="finance-cashapp-verified" style="font-size:30px;color:#0a9563">Not verified</strong></div>
+ </div>
+ <p id="finance-cashapp-asof" class="small">You reported $105 in Cash App on November 30, but the system has not verified whether that was your balance or the day's receipts.</p>
+ <div id="finance-cashapp-admin" style="display:none" class="pnl-expense-form">
+  <form id="finance-cashapp-balance-form">
+   <div><label for="finance-cashapp-current">Cash App balance currently available ($)</label>
+    <input id="finance-cashapp-current" class="field" type="number" step="0.01" min="0" placeholder="Actual amount shown in Cash App" required></div>
+   <div><label for="finance-cashapp-note">Where you checked it</label>
+    <input id="finance-cashapp-note" class="field" maxlength="250" placeholder="Cash App available balance"></div>
+   <button type="submit" class="btn primary" id="finance-cashapp-save">Record verified balance</button>
+  </form>
+  <p class="small">Use the balance you can actually spend now, not a sum of historical payments. Recording a balance does not create a transaction or revenue.</p>
+ </div>
+ <p id="finance-cashapp-status" class="small" aria-live="polite"></p>
+</section>
+<section class="card" id="finance-cashapp-review">
+ <div class="heading-row"><div><h2>Match Cash App payments to Snack Pass receipts</h2>
+  <p class="small">Review recorded reloads and direct snack payments, including entries labeled Cash. Change only those you can match to a real Cash App transaction.</p></div></div>
+ <div class="cashapp-review-controls">
+   <div><label for="cashapp-review-date">Date to reconcile (Central time)</label>
+    <input id="cashapp-review-date" type="date" class="field" value="2026-11-30"></div>
+   <button type="button" class="btn primary" id="cashapp-review-load">Find payments</button>
+ </div>
+ <div class="cashapp-review-kpis">
+  <div><span>Cash App receipts currently marked for selected day</span><strong id="cashapp-matched">$0.00</strong></div>
+  <div><span>All recorded reloads and direct payments that day</span><strong id="cashapp-review-total">—</strong></div>
+  <div><span>Reported Cash App figure, Nov 30</span><strong>$105.00</strong><small>Unverified: may be wallet balance, not daily receipts</small></div>
+ </div>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Student</th><th>Type</th><th>Amount</th><th>Currently marked</th><th>Correction</th></tr></thead>
+ <tbody id="cashapp-review-rows"><tr><td colspan="6">Select Find payments to review recorded transactions.</td></tr></tbody></table></div>
+ <p class="small">Only confirmed payments are reclassified. Point purchases are not listed here because spending previously loaded points is not a new Cash App receipt.</p>
+ <p id="cashapp-review-status" class="small" aria-live="polite"></p>
+</section>
 <section class="card" id="finance-tenders"><h2>Money collected by payment method</h2><p class="small">Reloads are prepaid money collected; snack purchases are sales made when those points are spent. They should not be added together.</p><div class="finance-breakdown">
 <div><span>Cash recorded</span><strong class="small-value" id="finance-cash">$0.00</strong></div>
 <div><span>Cash App recorded</span><strong class="small-value" id="finance-cashapp">$0.00</strong></div>
@@ -367,8 +415,8 @@
    <strong id="overview-cash-now">—</strong><p id="overview-cash-caption">Most recent cash count, adjusted for recorded cash movements</p></section>
   <section class="finance-hero finance-hero-school"><span class="finance-hero-label">STILL OWED TO SCHOOL</span>
    <strong id="overview-school-due">—</strong><p id="overview-school-caption">Started at $282.11 · payments reduce this amount</p></section>
-  <section class="finance-hero finance-hero-profit"><span class="finance-hero-label">NET OPERATING PROFIT</span>
-   <strong id="overview-profit-hero">—</strong><p>Snack sales less cost of goods and recorded operating expenses</p></section>
+  <section class="finance-hero finance-hero-profit"><span class="finance-hero-label">NET MONEY AFTER SCHOOL DEBT</span>
+   <strong id="overview-profit-hero">—</strong><p id="overview-net-hero-caption">Cash on hand minus school debt, plus verified Cash App funds if recorded</p></section>
  </div>
  <section class="card pnl-statement" id="overview-pnl-section"><div class="heading-row"><div>
   <p class="pnl-eyebrow">READ-ONLY STATEMENT OF OPERATIONS</p><h2>Profit & Loss (P&L)</h2>
@@ -382,7 +430,7 @@
   </div>
   <p class="pnl-note" id="overview-pnl-status">Loading profit & loss statement...</p>
  </section>
- <section class="finance-net-position"><div><span>Cash minus school balance</span><strong id="overview-after-debt">—</strong></div>
+ <section class="finance-net-position"><div><span>Available money after school debt</span><strong id="overview-after-debt">—</strong></div>
   <p id="overview-after-debt-note">This shows the cash gap after paying the school. It is not a net-profit figure.</p></section>
  <div class="stats" id="overview-kpis">
  <div class="card stat"><span>Net operating profit</span><strong id="overview-net-profit">—</strong></div>
@@ -505,6 +553,7 @@
   <script src="pantry-pos.js?v=20261201-roles-2" defer></script>
   <script src="pantry-finance-overview.js?v=20261201-pnl-2" defer></script>
   <script src="pantry-pnl.js?v=20261201-pnl-2" defer></script>
+  <script src="pantry-cashapp-review.js?v=20261201-cashapp-1" defer></script>
   <script src="pantry-role-preview.js?v=20261201-enter-2" defer></script>
 </body>
 </html>
