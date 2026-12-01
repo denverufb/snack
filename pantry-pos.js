@@ -35,7 +35,7 @@ function render(){
  $('pos-total').textContent=money(cart.reduce((n,x)=>n+x.price,0));
  $('pos-charge').disabled=!student||!cart.length||busy;
  $('pos-charge').textContent=busy?'Processing...':
-   mode==='points'?'Charge points':'Record '+label(mode)+' sale';
+   mode==='points'?(cart.length?'Retry pending sale':'Auto-checkout enabled'):'Confirm '+label(mode)+' sale';
 }
 async function load(){
  if(loading)return;
@@ -149,6 +149,7 @@ $('pos-scan').addEventListener('keydown',e=>{
  const code=e.currentTarget.value.trim();e.currentTarget.value='';
  if(!code)return;
  const st=students.find(x=>x.barcode===code&&x.active);
+ if(st&&busy){status('Previous sale is finishing. Scan this ID again when ready.',true);return;}
  if(st){setStudent(st);status(st.full_name+' selected.');return;}
  const sn=snacks.find(x=>x.barcode===code&&x.active);
  if(sn){addProduct(sn);return;}
