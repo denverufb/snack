@@ -80,6 +80,19 @@
 @media(max-width:940px){.pos-night .pos-grid{grid-template-columns:1fr}.pos-night{padding:20px}}
 @media(max-width:560px){.pos-night{padding:13px;border-radius:17px}.pos-night-header{align-items:flex-start}.pos-logo{width:44px;height:44px;font-size:26px}.pos-night .pos-head h1{font-size:24px}.pos-live{font-size:9px;padding:7px}.pos-night .pos-flow{gap:6px;padding:10px}.pos-flow span{gap:5px;font-size:10px}.pos-flow span+span{padding-left:7px}.pos-night .pos-panel{padding:15px}.pos-night .pos-mode{grid-template-columns:repeat(2,minmax(0,1fr))}.pos-night .pos-scan{font-size:16px}.pos-input-wrap kbd{display:none}}
 
+.staff-type-browser{border:1px solid #dbe5eb;background:#f6f9fb;border-radius:14px;padding:16px;margin:16px 0}
+.staff-type-browser h3{font-size:15px;margin:0 0 12px}
+.staff-type-filters{display:flex;flex-wrap:wrap;gap:8px}
+.staff-type-filters .btn{border-radius:999px;padding:9px 12px;font-size:12px}
+.staff-type-filters .selected{background:#174c45;color:#fff;border-color:#174c45}
+.staff-type-filters span{display:inline-block;padding:0 5px;font-variant-numeric:tabular-nums}
+.staff-primary-admin{border:1px solid #b8e0cf;background:#eaf9f2;color:#174d3c;border-radius:11px;padding:12px 14px;margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.staff-primary-admin span{font-size:12px}
+.staff-access-editor{margin-top:20px;border:1px solid #c5d9e4;border-radius:14px;background:#f6fafc;padding:18px}
+.staff-access-checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.staff-access-checks label{background:white;border:1px solid #deebef;padding:12px;border-radius:10px;display:flex;align-items:center;gap:9px;font-size:13px}
+.staff-access-checks input{width:17px;height:17px;accent-color:#118861}
+@media(max-width:680px){.staff-access-checks{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -215,7 +228,19 @@
 <p class="small">Payment entry records money you've actually collected. It does not process a bank card. Removing an entry requires scanning your linked student ID.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack or payment</th><th>Amount</th><th>Action</th></tr></thead><tbody id="admin-tab-rows"></tbody></table></div>
 </section>
-<section class="card"><div class="heading-row"><div><h2>Student cashier accounts</h2><p class="small"><strong id="cashier-count">0 of 15 active</strong> cashier accounts. Cashiers can check out, add new students, and view stock; they do not receive administrator controls.</p></div><button class="btn" id="cashier-refresh" type="button">Refresh accounts</button></div>
+<section class="card"><div class="heading-row"><div><h2>Staff accounts and permissions</h2><p class="small"><strong id="cashier-count">Loading accounts</strong> · Choose an account type or customize an employee's access. Your administrator permissions cannot be changed here.</p></div><button class="btn" id="cashier-refresh" type="button">Refresh accounts</button></div>
+<div class="staff-type-browser">
+  <h3>View accounts by type</h3>
+  <div id="staff-role-filters" class="staff-type-filters" role="group" aria-label="Filter staff by account type">
+   <button class="btn staff-type-button selected" type="button" data-staff-filter="all">All <span id="role-count-all">0</span></button>
+   <button class="btn staff-type-button" type="button" data-staff-filter="admin">Administrator <span id="role-count-admin">1</span></button>
+   <button class="btn staff-type-button" type="button" data-staff-filter="cashier">Cashier <span id="role-count-cashier">0</span></button>
+   <button class="btn staff-type-button" type="button" data-staff-filter="finance">Finance <span id="role-count-finance">0</span></button>
+   <button class="btn staff-type-button" type="button" data-staff-filter="stocker">Stocker <span id="role-count-stocker">0</span></button>
+   <button class="btn staff-type-button" type="button" data-staff-filter="finance_viewer">Finance Viewer <span id="role-count-finance_viewer">0</span></button>
+  </div>
+  <div id="staff-primary-admin" class="staff-primary-admin"><strong>Primary Administrator</strong><span>Full access to every section · protected</span></div>
+</div>
 <form id="cashier-form" class="formgrid" style="margin-top:18px"><div><label for="cashier-name">Staff member's name</label><input class="field" id="cashier-name" required maxlength="100" autocomplete="off" placeholder="Student's full name"></div><div><label for="cashier-email">Login email</label><input class="field" id="cashier-email" required type="email" maxlength="254" autocomplete="off" placeholder="student@school.edu"></div><div><label for="cashier-role">Account role</label><select class="field" id="cashier-role">
 <option value="cashier">Cashier · POS + Students</option>
 <option value="finance">Finance · Activity + Finances</option>
@@ -224,6 +249,23 @@
 </select></div><div><label for="cashier-password">Temporary password</label><input class="field" id="cashier-password" required type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="At least 12 characters"></div><div style="align-self:end"><button class="btn primary" id="cashier-create" type="submit">Create staff account</button></div></form>
 <p class="small">The temporary password is sent securely to Supabase and is never saved in this website or the staff table. The cashier must replace it at first sign-in.</p><p class="help-panel" id="cashier-status" aria-live="polite"></p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Staff member</th><th>Email</th><th>Role</th><th>Status</th><th>Purchases</th><th>Sales</th><th>Last checkout</th><th>Actions</th></tr></thead><tbody id="cashier-rows"><tr><td colspan="8" class="empty">Loading cashier accounts...</td></tr></tbody></table></div>
+<div id="staff-access-editor" class="staff-access-editor hidden">
+ <div class="heading-row"><div><h3 id="staff-access-title">Employee access</h3><p class="small">Choose exactly which tabs this employee may open. Changes are checked by Supabase.</p></div><button type="button" class="btn" id="staff-access-cancel">Close</button></div>
+ <form id="staff-access-form">
+ <div class="staff-access-checks">
+  <label><input type="checkbox" name="pos"> POS and Checkout</label>
+  <label><input type="checkbox" name="students"> Students</label>
+  <label><input type="checkbox" name="snacks"> Snacks / Inventory view</label>
+  <label><input type="checkbox" name="activity"> Activity / Transactions</label>
+  <label><input type="checkbox" name="finances"> Full Finances (read-only)</label>
+  <label><input type="checkbox" name="overview"> Finance Overview (read-only)</label>
+  <label><input type="checkbox" name="stock_edit"> Update stock counts only</label>
+ </div>
+ <p class="small">The Admin screen, your personal running account, removals, and pricing edits are never granted to employees.</p>
+ <button id="staff-access-save" class="btn primary" type="submit">Save employee access</button>
+ <p id="staff-access-status" class="small" aria-live="polite"></p>
+ </form>
+</div>
 </section>
 <section class="card"><div class="heading-row"><div><h2 id="cashier-purchase-title">Cashier purchase history</h2><p class="small">Select a cashier above to see every snack checkout attributed to that login.</p></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date / time</th><th>Student</th><th>Snack</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody id="cashier-purchase-rows"><tr><td colspan="6" class="empty">Choose a cashier to view purchases.</td></tr></tbody></table></div><p class="small" id="cashier-purchase-status" aria-live="polite"></p></section>
 </section>
