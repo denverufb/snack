@@ -250,24 +250,23 @@
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack or payment</th><th>Amount</th><th>Action</th></tr></thead><tbody id="admin-tab-rows"></tbody></table></div>
 </section>
 <section class="card" id="role-preview-panel">
-  <div class="heading-row"><div><h2>Preview another account</h2>
-    <p class="small">See exactly which screens a staff account would see, without signing out or changing permissions.</p></div>
-    <span class="tag green">VIEW ONLY</span>
+ <div class="heading-row"><div>
+  <h2>Enter a test account</h2>
+  <p class="small">Open a working test version of any account type. Navigate tabs, scan test items, reload points, and try stock controls without changing your real store.</p>
+ </div><span class="tag green">TEST MODE</span></div>
+ <div class="role-preview-selector">
+  <div><label for="role-preview-select">Choose the account type to enter</label>
+   <select id="role-preview-select" class="field">
+    <option value="admin">Administrator · Everything</option>
+    <option value="cashier">Cashier · POS and Students</option>
+    <option value="finance">Finance · Activity and Finances</option>
+    <option value="stocker">Stocker · Snacks and Activity</option>
+    <option value="finance_viewer">Finance Viewer · Simple financial report</option>
+   </select>
   </div>
-  <div class="role-preview-selector">
-    <div><label for="role-preview-select">Preview account type or employee</label>
-      <select class="field" id="role-preview-select" aria-label="Select account to preview">
-        <optgroup label="Account types">
-          <option value="role:cashier">Cashier</option>
-          <option value="role:finance">Finance</option>
-          <option value="role:stocker">Stocker</option>
-          <option value="role:finance_viewer">Finance Viewer</option>
-        </optgroup>
-        <optgroup label="Your employees" id="role-preview-employees"></optgroup>
-      </select></div>
-    <button type="button" id="role-preview-open" class="btn primary">Preview this account</button>
-  </div>
-  <p id="role-preview-status" class="small" role="status" aria-live="polite">Preview uses the actual site layouts. Transactions and edits are disabled.</p>
+  <button type="button" class="btn primary" id="role-preview-open">Enter account</button>
+ </div>
+ <p class="small" id="role-preview-status" role="status" aria-live="polite">This is an interactive practice account, not an employee login. All test transactions are temporary.</p>
 </section>
 <section class="card"><div class="heading-row"><div><h2>Staff accounts and permissions</h2><p class="small"><strong id="cashier-count">Loading accounts</strong> · Choose an account type or customize an employee's access. Your administrator permissions cannot be changed here.</p></div><button class="btn" id="cashier-refresh" type="button">Refresh accounts</button></div>
 <div class="staff-type-browser">
