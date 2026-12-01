@@ -1,12 +1,12 @@
 # Panther Pantry: School Repayments and Financial Position
 
-The Finance and Finance Overview tabs now highlight three separate measures:
+The Finance and Finance Overview tabs highlight three important measures and include a full Profit & Loss report:
 
 **Cash on hand:** Based on the most recent physical cash count, plus subsequently recorded cash payments received, minus subsequently recorded cash repayments to the school. This is an estimate, not a live bank or Cash App balance. Recount after deposits, purchases, or other withdrawals.
 
 **Remaining owed to the school:** Opens at **$282.11**, then decreases each time the administrator records a confirmed repayment. The full Finance tab includes a repayment history, amount, method and notes. Finance Viewer has read-only access.
 
-**Gross profit:** Snack sales less the cost of snacks already sold. This is not net profit and does not include wages, processing fees, operating expenses, or all other costs. The principal of an amount owed to the school should not be counted a second time as an expense if the inventory cost has already been counted in cost of goods sold.
+**Gross profit:** Snack sales less the cost of snacks already sold. **Net operating profit** takes off other operating expenses you have recorded, such as supplies or payment-processing fees. It can still be incomplete if expenses or snack costs have not been entered. The principal of an amount owed to the school should not be counted a second time as an expense if the inventory cost has already been counted in cost of goods sold.
 
 The **Cash minus school balance** figure compares the drawer estimate with the debt. It is a *cash coverage* number, not a net-profit calculation. It can be negative even when snack sales have a positive gross profit.
 
@@ -25,7 +25,7 @@ That $48.11 is a *cash shortfall*, **not a measured operating loss**. Because no
 ## Activate once in Supabase
 
 1. Ensure the prior payment and administrator-role upgrades have been applied successfully.
-2. Open [SCHOOL_BALANCE_REPAYMENTS_UPGRADE.sql](./SCHOOL_BALANCE_REPAYMENTS_UPGRADE.sql).
+2. Open [PANTRY_PNL_AND_SCHOOL_RUN_ONCE.sql](./PANTRY_PNL_AND_SCHOOL_RUN_ONCE.sql).
 3. Run its entire contents in the Supabase SQL Editor for your existing project.
 4. Refresh [Panther Pantry Snack Pass](https://denverufb.github.io/snack/) with Command + Shift + R.
 5. Sign in as Administrator, open **Finances → School balance and repayments** and verify the starting balance is $282.11.
@@ -55,4 +55,4 @@ The **Admin → Enter a test account** mode has updated Finance screens. In the 
 
 The school repayment tables are not accessible directly from the browser. Database functions check the signed-in user's permissions. Repayment entry is administrator-only. The Finance Viewer receives read-only amounts and repayment history.
 
-For a proper net-profit report, continue reconciling purchase costs, any unrecorded business expenses, Cash App/Stripe fees, cash withdrawals, and customer point liabilities. School repayments should not be double-counted as a new cost of goods sold.
+To improve the net-profit report, record other operating expenses in the full Finances screen without re-entering inventory cost or school-debt principal repayments. Continue checking missing purchase costs, Cash App/Stripe fees, cash withdrawals and customer point liabilities. School repayments should not be double-counted as a new cost of goods sold.
