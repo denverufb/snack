@@ -118,6 +118,32 @@
 .role-preview-frame{border:0;width:100%;flex:1;min-height:0;background:#f6f9fc}
 @media(max-width:670px){.role-preview-selector{grid-template-columns:1fr}.role-preview-toolbar{gap:9px;padding:10px}.role-preview-toolbar strong{font-size:15px}.role-preview-exit{padding:9px;font-size:12px}.role-preview-siteheader{padding:11px 4%}}
 
+.finance-hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.finance-hero{border-radius:18px;padding:25px 23px;min-height:175px;color:white;box-shadow:0 8px 25px #12344816;display:flex;flex-direction:column;justify-content:space-between}
+.finance-hero-cash{background:linear-gradient(125deg,#006d4b,#12a874)}
+.finance-hero-school{background:linear-gradient(125deg,#733e11,#bc671e)}
+.finance-hero-profit{background:linear-gradient(125deg,#153d60,#236997)}
+.finance-hero-label{font-size:12px;font-weight:850;letter-spacing:1.1px}
+.finance-hero strong{display:block;font-size:clamp(28px,3.2vw,42px);font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:13px 0 8px}
+.finance-hero p{font-size:12px;line-height:1.5;color:#effff9;margin:0;opacity:.94}
+.finance-hero b{color:#fff}
+.finance-net-position{display:flex;justify-content:space-between;gap:20px;align-items:center;border-radius:14px;border:1px solid #d7e4ed;background:#f5f9fc;padding:16px 22px;margin:0 0 21px}
+.finance-net-position>div{min-width:205px}
+.finance-net-position span{display:block;font-size:12px;font-weight:750;color:#537186}
+.finance-net-position strong{display:block;font-size:28px;color:#b3452d;margin-top:5px;font-variant-numeric:tabular-nums}
+.finance-net-position p{font-size:12px;line-height:1.5;color:#587385;margin:0;max-width:430px}
+.school-progress-track{height:13px;background:#ecf0f4;border-radius:99px;overflow:hidden;margin:15px 0}
+.school-progress-track>div{background:linear-gradient(90deg,#0f956f,#38c59c);height:100%;width:0%;transition:width .25s ease}
+.school-repayment-totals{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px;font-size:13px;color:#537083}
+.school-repayment-totals strong{color:#153e50}
+.school-repay-form{padding:18px;border-radius:13px;background:#f4f9fc;border:1px solid #d4e6ed;margin:20px 0}
+.school-repay-form h3{margin:0 0 12px;font-size:17px}
+.school-repay-form form{display:grid;grid-template-columns:minmax(130px,1fr) minmax(135px,1fr) minmax(180px,1.3fr) auto;gap:11px;align-items:end}
+.school-repay-form form>button{align-self:end}
+.school-repay-form label{font-size:12px}
+@media(max-width:850px){.finance-hero-grid{grid-template-columns:1fr}.finance-hero{min-height:140px}.school-repay-form form{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-net-position{align-items:start;flex-direction:column}}
+@media(max-width:520px){.school-repay-form form{grid-template-columns:1fr}}
+
   </style>
 </head>
 <body>
@@ -189,10 +215,56 @@
 
     <section id="tab-activity" class="hidden"><h1>Transaction history</h1><p class="lead">See purchases, $5/$10 reloads, balance adjustments, and refunds.</p><section class="card"><div class="heading-row"><div class="activity-filter"><select id="activity-kind" class="field" aria-label="Transaction type"><option value="all">All transaction types</option><option value="purchase">Point purchases</option><option value="direct_sale">Cash / Cash App / Stripe purchases</option><option value="reload">Reloads</option><option value="adjustment">Adjustments</option><option value="refund">Refunds</option></select><button class="btn" id="refresh-activity">Refresh</button></div><div class="buttons"><button class="btn" id="csv">Export CSV</button></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date / time</th><th>Student</th><th>Action</th><th>Snack / note</th><th>Points / $</th><th>After</th><th>Action</th></tr></thead><tbody id="activity-rows"></tbody></table></div><p class="small" id="activity-explanation">Remove hides a test entry from Activity and the financial report. It does not change student points or stock. The original remains in the Supabase audit trail.</p><p id="activity-feedback" class="small" aria-live="polite"></p></section></section>
 <section id="tab-finances" class="hidden">
-<div class="pos-liquid" id="finance-liquid-card"><div><strong id="finance-liquid-cash">—</strong><p id="finance-liquid-meta">Liquid cash · awaiting recorded count</p></div><span style="font-weight:850">LIQUID CASH</span></div><div class="heading-row"><div><h1>Panther Pantry finances</h1><p class="lead">Sales, money collected, payment methods, profit and inventory</p></div><button class="btn" id="finance-refresh" type="button">Refresh</button></div>
+<div class="finance-hero-grid">
+ <section class="finance-hero finance-hero-cash">
+  <span class="finance-hero-label"><icon></icon>CASH ON HAND</span>
+  <strong id="finance-liquid-cash">—</strong>
+  <p id="finance-liquid-meta">Waiting for your recorded cash count</p>
+ </section>
+ <section class="finance-hero finance-hero-school">
+  <span class="finance-hero-label">OWED TO SCHOOL</span>
+  <strong id="finance-school-due">—</strong>
+  <p>Original balance: <b id="finance-school-original">$282.11</b> · Repaid: <b id="finance-school-repaid">$0.00</b></p>
+ </section>
+ <section class="finance-hero finance-hero-profit">
+  <span class="finance-hero-label">GROSS PROFIT FROM SNACK SALES</span>
+  <strong id="finance-hero-profit">—</strong>
+  <p>Sales minus cost of snacks sold. Does not include all operating expenses.</p>
+ </section>
+</div>
+<section class="finance-net-position">
+ <div><span>Cash after covering school balance</span><strong id="finance-net-school-cash">—</strong></div>
+ <p id="finance-net-school-explain">Cash on hand minus the amount still owed. This is a cash coverage check, not net profit.</p>
+</section><div class="heading-row"><div><h1>Panther Pantry finances</h1><p class="lead">Cash, money owed, snack earnings, inventory and school repayments</p></div><button class="btn" id="finance-refresh" type="button">Refresh</button></div>
 <div class="stats">
 <div class="card stat"><span>Snack sales</span><strong id="finance-revenue">—</strong></div><div class="card stat"><span>Gross profit</span><strong id="finance-profit">—</strong></div><div class="card stat"><span>Cost of goods sold</span><strong id="finance-cogs">—</strong></div><div class="card stat"><span>Gross margin</span><strong id="finance-margin">—</strong></div><div class="card stat"><span>Stock purchase value</span><strong id="finance-stockcost">—</strong></div><div class="card stat"><span>Stock selling value</span><strong id="finance-stockretail">—</strong></div><div class="card stat"><span>Point reloads (all methods)</span><strong id="finance-reloads">—</strong></div><div class="card stat"><span>Units sold</span><strong id="finance-units">—</strong></div>
 </div>
+<section class="card" id="finance-school-panel">
+ <div class="heading-row"><div><h2>School balance and repayments</h2>
+ <p class="small">Keep track of money paid back to the school. Only the administrator can record a payment.</p>
+ </div><strong id="finance-school-progress-label" class="tag">0% repaid</strong></div>
+ <div class="school-progress-track" aria-label="School debt repayment progress"><div id="finance-school-progress-fill"></div></div>
+ <div class="school-repayment-totals"><span>Amount originally owed: <strong id="finance-school-total">$282.11</strong></span>
+ <span>Paid back: <strong id="finance-school-total-repaid">$0.00</strong></span>
+ <span>Remaining: <strong id="finance-school-remaining">$282.11</strong></span></div>
+ <div id="finance-school-repay-admin" class="school-repay-form" style="display:none">
+  <h3>Record a payment made to the school</h3>
+  <form id="finance-school-repay-form">
+   <div><label for="finance-school-payment-amount">Amount already paid ($)</label>
+    <input class="field" id="finance-school-payment-amount" type="number" min="0.01" step="0.01" required placeholder="Enter repayment amount"></div>
+   <div><label for="finance-school-payment-method">Paid using</label>
+    <select class="field" id="finance-school-payment-method"><option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="stripe">Stripe</option><option value="other">Other funds</option></select></div>
+   <div><label for="finance-school-payment-note">Note (optional)</label>
+    <input class="field" id="finance-school-payment-note" maxlength="250" placeholder="For example, given to school office"></div>
+   <button type="submit" class="btn primary" id="finance-school-payment-save">Record repayment</button>
+  </form>
+  <p class="small">Only record payments you've actually made. The system does not send the school money.</p>
+ </div>
+ <h3>Repayment history</h3>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Paid</th><th>Method</th><th>Note</th></tr></thead>
+ <tbody id="finance-school-history"><tr><td colspan="4">No school payments recorded yet</td></tr></tbody></table></div>
+ <p class="small" id="finance-school-status" aria-live="polite"></p>
+</section>
 <section class="card" id="finance-tenders"><h2>Money collected by payment method</h2><p class="small">Reloads are prepaid money collected; snack purchases are sales made when those points are spent. They should not be added together.</p><div class="finance-breakdown">
 <div><span>Cash recorded</span><strong class="small-value" id="finance-cash">$0.00</strong></div>
 <div><span>Cash App recorded</span><strong class="small-value" id="finance-cashapp">$0.00</strong></div>
@@ -215,7 +287,17 @@
 <p class="help-panel">Sales count snacks sold. Payments count money collected. Manual point adjustments are not cash. Gross profit excludes payroll, equipment, Stripe fees, and other operating expenses.</p>
 </section>
 <section id="tab-finance-overview" class="hidden" aria-label="Read-only finance overview">
- <div class="heading-row"><div><h1>Finance Overview</h1><p class="lead">Sales, payments, stock value and recent activity</p></div><button id="overview-refresh" class="btn" type="button">Refresh</button></div>
+ <div class="heading-row"><div><h1>Finance Overview</h1><p class="lead">Money available, what we owe the school, and how much snacks earn</p></div><button id="overview-refresh" class="btn" type="button">Refresh</button></div>
+ <div class="finance-hero-grid">
+  <section class="finance-hero finance-hero-cash"><span class="finance-hero-label">CASH ON HAND</span>
+   <strong id="overview-cash-now">—</strong><p id="overview-cash-caption">Most recent cash count, adjusted for recorded cash movements</p></section>
+  <section class="finance-hero finance-hero-school"><span class="finance-hero-label">STILL OWED TO SCHOOL</span>
+   <strong id="overview-school-due">—</strong><p id="overview-school-caption">Started at $282.11 · payments reduce this amount</p></section>
+  <section class="finance-hero finance-hero-profit"><span class="finance-hero-label">GROSS PROFIT</span>
+   <strong id="overview-profit-hero">—</strong><p>Sales less snack costs, before other expenses</p></section>
+ </div>
+ <section class="finance-net-position"><div><span>Cash minus school balance</span><strong id="overview-after-debt">—</strong></div>
+  <p id="overview-after-debt-note">This shows the cash gap after paying the school. It is not a net-profit figure.</p></section>
  <div class="stats" id="overview-kpis">
  <div class="card stat"><span>Cash on hand (last count)</span><strong id="overview-cash-count">—</strong></div>
  <div class="card stat"><span>Snack sales</span><strong id="overview-sales">—</strong></div>
@@ -231,7 +313,15 @@
  <div><span>Stripe received (before fees)</span><strong id="overview-payment-stripe" class="small-value">—</strong></div>
  <div><span>Unclassified payments</span><strong id="overview-payment-other" class="small-value">—</strong></div>
  </div></section>
- <section class="card"><h2>Recent activity</h2>
+ <section class="card" id="overview-school-panel"><div class="heading-row">
+ <h2>Repaying the school</h2><strong id="overview-repaid-label" class="tag">0% repaid</strong></div>
+ <div class="school-progress-track"><div id="overview-school-progress-fill"></div></div>
+ <p><strong id="overview-school-total">$282.11</strong> originally owed · <strong id="overview-school-paid">$0.00</strong> paid back · <strong id="overview-school-balance">$282.11</strong> remaining</p>
+ <h3>Recent repayments</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Amount</th><th>Method</th></tr></thead>
+ <tbody id="overview-school-payments"><tr><td colspan="3">No payments yet</td></tr></tbody></table></div>
+ <p class="small">Read-only view. The administrator records repayments in the full Finances screen.</p>
+</section>
+<section class="card"><h2>Recent activity</h2>
  <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack / action</th><th>Payment method</th><th>Amount</th></tr></thead><tbody id="overview-activity-rows"><tr><td colspan="4" class="empty">Loading activity...</td></tr></tbody></table></div>
  <p id="overview-status" class="small" aria-live="polite">Read-only report; editing and removing records are not available.</p></section>
  </section>
