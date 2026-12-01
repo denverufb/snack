@@ -7,6 +7,12 @@ const $=id=>document.getElementById(id);
 window.PANTRY_IS_ADMIN=false;
 window.PANTRY_CAN_VIEW_ACTIVITY=false;
 window.PANTRY_CAN_VIEW_FINANCES=false;
+window.PANTRY_CAN_CHECKOUT=false;
+window.PANTRY_CAN_VIEW_STUDENTS=false;
+window.PANTRY_CAN_VIEW_SNACKS=false;
+window.PANTRY_CAN_MANAGE_STOCK=false;
+window.PANTRY_CAN_VIEW_FINANCE_SUMMARY=false;
+window.PANTRY_ROLE_READY=false;
 
 function scanAdminBarcode(){
  return new Promise(resolve=>{
@@ -45,29 +51,42 @@ const adminNav=document.querySelector('[data-tab="admin"]');
 const financeNav=document.querySelector('[data-tab="finances"]');
 const activityNav=document.querySelector('[data-tab="activity"]');
 const snackForm=$('snack-form')?.closest('section.card');
+const summaryNav=document.querySelector('[data-tab="finance-overview"]');
 let role=null,opening=false;
 let cashiers=[],selectedCashierId=null;
 
-function applyAccess({isAdmin=false,canViewActivity=false,canViewFinances=false}={}){
+function applyAccess({isAdmin=false,canViewActivity=false,canViewFinances=false,
+ canCheckout=false,canViewStudents=false,canViewSnacks=false,canManageStock=false,
+ canViewSummary=false,ready=false}={}){
  window.PANTRY_IS_ADMIN=isAdmin;
  window.PANTRY_CAN_VIEW_ACTIVITY=canViewActivity;
  window.PANTRY_CAN_VIEW_FINANCES=canViewFinances;
- if(adminNav)adminNav.style.display=isAdmin?'':'none';
- if(activityNav)activityNav.style.display=canViewActivity?'':'none';
- if(financeNav)financeNav.style.display=canViewFinances?'':'none';
+ window.PANTRY_CAN_CHECKOUT=canCheckout;
+ window.PANTRY_CAN_VIEW_STUDENTS=canViewStudents;
+ window.PANTRY_CAN_VIEW_SNACKS=canViewSnacks;
+ window.PANTRY_CAN_MANAGE_STOCK=canManageStock;
+ window.PANTRY_CAN_VIEW_FINANCE_SUMMARY=canViewSummary;
+ window.PANTRY_ROLE_READY=ready;
+ const allowed={pos:canCheckout,checkout:isAdmin,students:canViewStudents,
+   snacks:canViewSnacks,activity:canViewActivity,finances:canViewFinances,
+   'finance-overview':canViewSummary,admin:isAdmin};
+ for(const [tab,visible] of Object.entries(allowed)){
+  const button=document.querySelector('.nav [data-tab="'+tab+'"]');
+  if(button)button.style.display=visible?'':'none';
+  if(!visible)$('tab-'+tab)?.classList.add('hidden');
+ }
  if(snackForm)snackForm.style.display=isAdmin?'':'none';
  const tips=$('admin-only-note');
  if(tips)tips.style.display=isAdmin?'':'none';
- const adminWasOpen=section&&!section.classList.contains('hidden');
- if(!isAdmin&&section)section.classList.add('hidden');
- const blockedSection=(!canViewFinances&&!$('tab-finances').classList.contains('hidden'))||
-   (!canViewActivity&&!$('tab-activity').classList.contains('hidden'))||
-   (!isAdmin&&adminWasOpen);
- if(blockedSection){
-  document.querySelector('[data-tab="checkout"]')?.click();
- }
  $('student-search')?.dispatchEvent(new Event('input'));
  window.dispatchEvent(new Event('pantry-role-ready'));
+ if(ready&&!$('app')?.classList.contains('hidden')){
+  const preferred=isAdmin||canCheckout?'pos':canViewSnacks?'snacks':
+    canViewFinances?'finances':canViewSummary?'finance-overview':
+    canViewActivity?'activity':null;
+  const active=document.querySelector('.nav [data-tab].active')?.dataset.tab;
+  if(preferred&&(!allowed[active]||!active))document.querySelector('.nav [data-tab="'+preferred+'"]')?.click();
+ }
 }
 function cash(n){return '$'+Number(n||0).toFixed(2);}
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -114,9 +133,19 @@ async function loadCashiers(){
   cashiers=data.cashiers||[];
   $('cashier-count').textContent=(data.active_count||0)+' of '+(data.limit||15)+' active';
   $('cashier-create').disabled=Number(data.active_count||0)>=Number(data.limit||15);
+  const roleName={cashier:'Cashier',staff:'Cashier',finance:'Finance',stocker:'Stocker',finance_viewer:'Finance Viewer'};
+  cashiers=cashiers.map(x=>({...x,role:x.role||'cashier'}));
   $('cashier-rows').innerHTML=cashiers.map(c=>
-   '<tr class="'+(c.active?'':'inactive')+'"><td><strong>'+esc(c.display_name)+'</strong></td><td>'+esc(c.email||'Not recorded')+'</td><td><span class="tag '+(c.active?'green':'')+'">'+(c.active?'Active':'Disabled')+'</span></td><td>'+Number(c.purchase_count||0)+'</td><td>'+cash(c.sales_total)+'</td><td>'+(c.last_sale?esc(new Date(c.last_sale).toLocaleString()):'No purchases')+'</td><td class="actions"><button class="btn smallbtn" data-cashier-action="history" data-id="'+c.id+'">Purchases</button> <button class="btn smallbtn" data-cashier-action="toggle" data-id="'+c.id+'">'+(c.active?'Disable':'Enable')+'</button> '+(c.email?'<button class="btn smallbtn" data-cashier-action="reset" data-id="'+c.id+'">Reset password</button>':'')+'</td></tr>'
-  ).join('')||'<tr><td colspan="7" class="empty">No cashier accounts yet.</td></tr>';
+   '<tr class="'+(c.active?'':'inactive')+'"><td><strong>'+esc(c.display_name)+'</strong></td>'+
+   '<td>'+esc(c.email||'Not recorded')+'</td><td><select class="field" aria-label="Role for '+esc(c.display_name)+'" data-cashier-role="'+esc(c.id)+'">'+
+   ['cashier','finance','stocker','finance_viewer'].map(value=>'<option value="'+value+'" '+((c.role==='staff'?'cashier':c.role)===value?'selected':'')+'>'+roleName[value]+'</option>').join('')+
+   '</select></td><td><span class="tag '+(c.active?'green':'')+'">'+(c.active?'Active':'Disabled')+'</span></td>'+
+   '<td>'+Number(c.purchase_count||0)+'</td><td>'+cash(c.sales_total)+'</td>'+
+   '<td>'+(c.last_sale?esc(new Date(c.last_sale).toLocaleString()):'No purchases')+'</td>'+
+   '<td class="actions"><button class="btn smallbtn" data-cashier-action="history" data-id="'+c.id+'">Purchases</button> '+
+   '<button class="btn smallbtn" data-cashier-action="toggle" data-id="'+c.id+'">'+(c.active?'Disable':'Enable')+'</button> '+
+   (c.email?'<button class="btn smallbtn" data-cashier-action="reset" data-id="'+c.id+'">Reset password</button>':'')+'</td></tr>'
+  ).join('')||'<tr><td colspan="8" class="empty">No staff accounts yet.</td></tr>';
   status.textContent='Cashier accounts are ready.';
  }catch(e){
   status.textContent='Cashier accounts are unavailable. Run upgrade_cashier_accounts.sql. '+e.message;
@@ -151,8 +180,14 @@ async function syncRole(){
   const isAdmin=role==='admin';
   applyAccess({
    isAdmin,
-   canViewActivity:isAdmin||result.can_view_activity===true,
-   canViewFinances:isAdmin||result.can_view_finances===true
+   canViewActivity:result.can_view_activity===true,
+   canViewFinances:result.can_view_finances===true,
+   canCheckout:result.can_checkout===true,
+   canViewStudents:result.can_view_students===true,
+   canViewSnacks:result.can_view_snacks===true,
+   canManageStock:result.can_manage_stock===true,
+   canViewSummary:result.can_view_finance_summary===true,
+   ready:true
   });
   if(isAdmin)loadAdminData();
  }catch(e){role=null;applyAccess();}
@@ -160,7 +195,7 @@ async function syncRole(){
 if(adminNav){
  adminNav.addEventListener('click',()=>{
   if(!window.PANTRY_IS_ADMIN)return;
-  for(const id of ['checkout','students','snacks','activity','finances']){
+  for(const id of ['checkout','pos','students','snacks','activity','finances','finance-overview']){
    $('tab-'+id)?.classList.add('hidden');
   }
   section.classList.remove('hidden');
@@ -179,6 +214,7 @@ $('cashier-form')?.addEventListener('submit',async e=>{
  const displayName=$('cashier-name').value.trim();
  const email=$('cashier-email').value.trim().toLowerCase();
  const password=$('cashier-password').value;
+ const staffRole=$('cashier-role').value;
  const status=$('cashier-status');
  if(displayName.length<2||displayName.length>100){status.textContent='Enter the cashier’s full name.';return;}
  if(password.length<12||password.length>72){status.textContent='Temporary password must be 12 to 72 characters.';return;}
@@ -191,7 +227,7 @@ $('cashier-form')?.addEventListener('submit',async e=>{
   }
   const {data,error}=await db.functions.invoke('create-cashier',{
     headers:{Authorization:'Bearer '+session.access_token},
-    body:{display_name:displayName,email,password}
+    body:{display_name:displayName,email,password,role:staffRole}
   });
   if(error){
    const context=error.context;
@@ -223,6 +259,26 @@ $('cashier-form')?.addEventListener('submit',async e=>{
   status.textContent='Created '+createdName+'. Share the temporary password privately; it will be replaced at first sign-in.';
  }catch(err){status.textContent='Account creation failed: '+err.message;}
  finally{button.disabled=cashiers.filter(c=>c.active).length>=15;}
+});
+$('cashier-rows')?.addEventListener('change',async e=>{
+ const select=e.target.closest('[data-cashier-role]');
+ if(!select||!window.PANTRY_IS_ADMIN)return;
+ const account=cashiers.find(x=>x.id===select.dataset.cashierRole);
+ if(!account)return;
+ const nextRole=select.value;
+ if(!confirm('Change '+account.display_name+' to '+nextRole.replace('_',' ')+'? Their available tabs and permissions will change when they next access the app.')){
+  select.value=account.role==='staff'?'cashier':account.role;return;
+ }
+ select.disabled=true;
+ try{
+  await rpc('set_pantry_staff_role',{p_staff_id:account.id,p_role:nextRole});
+  await loadCashiers();
+  $('cashier-status').textContent='Updated '+account.display_name+' to '+nextRole.replace('_',' ')+'.';
+ }catch(error){
+  select.disabled=false;
+  select.value=account.role==='staff'?'cashier':account.role;
+  $('cashier-status').textContent='Could not change role: '+error.message;
+ }
 });
 $('cashier-rows')?.addEventListener('click',async e=>{
  const button=e.target.closest('[data-cashier-action]');if(!button||!window.PANTRY_IS_ADMIN)return;
