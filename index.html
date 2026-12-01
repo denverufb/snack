@@ -24,27 +24,24 @@
 
   <main id="app" class="shell hidden">
     <nav class="nav" aria-label="Sections"><button class="active" data-tab="pos">POS</button><button data-tab="checkout">Classic Checkout</button><button data-tab="students">Students</button><button data-tab="snacks">Snacks</button><button data-tab="activity" style="display:none">Activity</button><button data-tab="finances" style="display:none">Finances</button><button data-tab="admin" style="display:none">Admin</button></nav>
-<section id="tab-pos" class="hidden">
-<div class="pos-head"><div><h1>Panther Pantry POS</h1><p class="small">Checkout · Reload · Register</p></div><span class="tag green">READY</span></div>
+<section id="tab-pos" class="hidden" aria-label="Panther Pantry cashier register"><div class="pos-night">
+<header class="pos-head pos-night-header"><div class="pos-brand"><div class="pos-logo" aria-hidden="true">P</div><div><span class="pos-eyebrow">PANTHER PANTRY</span><h1>Checkout POS</h1><p class="small">Scan student ID. Scan snack. Done.</p></div></div><span class="pos-live"><span aria-hidden="true">●</span> REGISTER READY</span></header>
+<div class="pos-flow" aria-label="Checkout steps"><span><b>01</b> Scan ID</span><span><b>02</b> Scan snack</span><span><b>03</b> Done</span></div>
 <div class="pos-grid">
 <div>
-<section class="pos-panel">
-<h2>Checkout</h2>
-<input id="pos-scan" class="pos-scan mono" autocomplete="off" placeholder="Scan student ID or snack barcode" aria-label="Barcode scanner">
-<div class="pos-user" id="pos-user"><div><strong>No student selected</strong><small>Scan ID or search below</small></div><div class="pos-balance">0 pts</div></div>
-<div class="inline" style="margin-top:12px"><input id="pos-search-student" class="field" placeholder="Find a student..." autocomplete="off"><button type="button" id="pos-clear-student" class="btn">New</button></div>
-<div id="pos-search-results" class="pos-find-list"></div>
+<section class="pos-panel pos-scanner-panel"><div class="pos-panel-heading"><span class="pos-kicker">MAIN SCANNER</span><h2>Ready to scan</h2></div>
+<div class="pos-input-wrap"><span aria-hidden="true">▥</span><input id="pos-scan" class="pos-scan mono" autocomplete="off" placeholder="Scan student ID or snack barcode" aria-label="Barcode scanner"><kbd>ENTER</kbd></div>
+<div class="pos-user" id="pos-user"><div><strong>No student selected</strong><small>Scan student ID to begin</small></div><div class="pos-balance">0 pts</div></div>
+<div class="pos-student-tools"><button type="button" id="pos-reset-student" class="pos-next-button">Next student <span aria-hidden="true">↗</span></button></div>
 <div class="pos-mode" role="group" aria-label="Checkout payment type">
 <button type="button" data-pos-mode="points" class="selected" aria-pressed="true">Points</button>
 <button type="button" data-pos-mode="cash" aria-pressed="false">Cash</button>
 <button type="button" data-pos-mode="cash_app" aria-pressed="false">Cash App</button>
 <button type="button" data-pos-mode="stripe" aria-pressed="false">Stripe</button>
 </div>
-<input id="pos-product-search" class="field" autocomplete="off" placeholder="Search snacks...">
-<div id="pos-products" class="pos-catalog" style="margin-top:12px"></div>
 </section>
 <section class="pos-panel" style="margin-top:16px">
-<h2>New student</h2>
+<div class="pos-panel-heading"><span class="pos-kicker">NEW CUSTOMER</span><h2>Register student</h2></div>
 <form id="pos-student-form" class="pos-form">
 <label for="pos-student-name">Student name</label><input id="pos-student-name" class="field" required placeholder="First and last name" autocomplete="off">
 <label for="pos-student-id">Scan student ID</label><input id="pos-student-id" class="field mono" required placeholder="Scan ID" autocomplete="off">
@@ -52,14 +49,14 @@
 </form></section>
 </div>
 <div>
-<section class="pos-panel"><h2>Current sale</h2>
+<section class="pos-panel"><div class="pos-panel-heading"><span class="pos-kicker">TRANSACTION</span><h2>Current sale</h2></div>
 <div id="pos-cart"><p class="small">No items yet</p></div>
 <div class="pos-total"><span>Total</span><span id="pos-total">$0.00</span></div>
-<button type="button" id="pos-charge" class="pos-pay">Complete sale</button>
+<button type="button" id="pos-charge" class="pos-pay" disabled>Automatic checkout</button>
 <div id="pos-status" class="pos-feedback" role="status" aria-live="polite">Ready for checkout</div>
 <button type="button" id="pos-empty-cart" class="btn smallbtn">Clear items</button>
 </section>
-<section class="pos-panel" style="margin-top:16px"><h2>Reload points</h2>
+<section class="pos-panel" style="margin-top:16px"><div class="pos-panel-heading"><span class="pos-kicker">QUICK ACTION</span><h2>Reload points</h2></div>
 <div class="pos-tender" role="group" aria-label="Reload payment method">
 <button type="button" data-pos-tender="cash" class="selected" aria-pressed="true">Cash</button>
 <button type="button" data-pos-tender="cash_app" aria-pressed="false">Cash App</button>
@@ -67,6 +64,7 @@
 <div class="pos-actions"><button type="button" data-pos-reload="5">+$5</button><button type="button" data-pos-reload="10">+$10</button><button type="button" data-pos-reload="20">+$20</button></div>
 <div class="inline"><input id="pos-custom-amount" class="field" type="number" min="1" max="500" step="1" placeholder="Custom amount" style="max-width:180px"><button type="button" id="pos-custom-reload" class="btn primary">Reload</button></div>
 </section>
+</div>
 </div>
 </div>
 </section>
