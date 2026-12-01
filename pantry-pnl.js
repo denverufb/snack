@@ -65,20 +65,10 @@ function cashRender(data){
  renderCoverage();
 }
 function renderCoverage(){
- if(!latestCash?.available||!latestSchool){
-  set('finance-net-school-cash','—');
-  set('finance-net-school-explain','Cash on hand minus the remaining school balance. This is not the P&L result.');
-  return;
- }
- const remaining=Number(latestSchool.remaining||0);
- const cash=Number(latestCash.liquid_cash||0);
- const gap=cash-remaining;
- set('finance-net-school-cash',signed(gap));
- set('finance-net-school-explain',
-  gap<0?'You need '+usd(-gap)+' more physical cash to cover the remaining amount owed to the school. This is NOT proof of an operating loss.':
-   'Your recorded cash could cover the remaining school debt by '+usd(gap)+'. This does not equal net profit.');
- $('finance-net-school-cash').style.color=gap>=0?'#0a825d':'#a74432';
+ // Net available money is calculated from verified cash and Cash App balances
+ // by pantry-cashapp-review.js; do not replace it with accounting profit.
 }
+
 function pnlRender(data){
  const gross=data.gross_profit,net=data.net_profit;
  const unknown=Number(data.missing_cost_sales||0),estimated=Number(data.estimated_legacy_sales||0);
@@ -89,11 +79,6 @@ function pnlRender(data){
  set('pnl-net',net===null?'Not final':signed(Number(net)));
  set('pnl-units',String(data.units_sold??0));
  set('pnl-margin',data.gross_margin_pct===null?'—':Number(data.gross_margin_pct).toFixed(1)+'%');
- set('finance-hero-profit',net===null?'—':signed(Number(net)));
- const label=document.querySelector('#tab-finances .finance-hero-profit .finance-hero-label');
- if(label)label.textContent=data.period==='month'?'NET OPERATING PROFIT · THIS MONTH':'NET OPERATING PROFIT · ALL RECORDED TIME';
- const hero=document.querySelector('.finance-hero-profit');
- hero?.classList.toggle('negative',net!==null&&Number(net)<0);
  const warnings=[];
  if(unknown)warnings.push(unknown+' sale(s) are missing cost information. Profit cannot yet be calculated reliably.');
  if(estimated)warnings.push(estimated+' older sales use estimates based on current unit costs.');
