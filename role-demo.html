@@ -73,6 +73,14 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 .school-demo-repay{background:#f3f9f7;border:1px solid #d5e7df;padding:14px;border-radius:12px;margin-top:17px}
 .school-demo-repay h3{margin:0 0 12px}
 @media(max-width:850px){.school-hero-grid{grid-template-columns:1fr}.cash-net{flex-direction:column;align-items:flex-start}}
+.demo-pnl{background:linear-gradient(155deg,#fafffc,#fff);border:1px solid #b9e1cf}
+.demo-pnl .pnl-tag{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#15926d;margin-bottom:8px}
+.demo-pnl-line{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px;border-bottom:1px solid #e5eeea}
+.demo-pnl-line span{font-weight:700;font-size:14px}
+.demo-pnl-line strong{font-size:22px;font-variant-numeric:tabular-nums}
+.demo-pnl-line.featured{background:#e8f4fc;color:#12587b}
+.demo-pnl-line.bottom{background:#0b5943;color:#fff;border-radius:10px;margin-top:8px}
+.demo-pnl-line.bottom strong{font-size:27px}
 </style>
 </head>
 <body>
@@ -128,8 +136,24 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 <section class="page" id="page-finances"><div class="card-head"><div><h1>Finances</h1><p class="muted">Full financial reporting. No edit controls.</p></div><span class="demo-pill">Read only</span></div><div class="school-hero-grid">
  <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-cash">—</strong><p>Estimated cash in the practice drawer</p></div>
  <div class="school-hero owed"><span>OWED TO SCHOOL</span><strong id="demo-school-due">—</strong><p>School balance remaining after repayments</p></div>
- <div class="school-hero profit"><span>GROSS PROFIT</span><strong id="demo-gross-profit">—</strong><p>Snack sales less inventory cost, not net profit</p></div>
-</div><section class="cash-net"><div><span>Cash after paying the school</span><strong id="demo-net-cash">—</strong></div><p>Estimated cash less unpaid school balance. This is not net profit.</p></section><div id="finance-metrics" class="metrics"></div><div class="card" id="demo-school-panel"><div class="card-head"><h2>School repayment progress</h2><span id="demo-paid-percent" class="demo-pill">0% repaid</span></div>
+ <div class="school-hero profit"><span>NET OPERATING PROFIT</span><strong id="demo-gross-profit">—</strong><p>Sales less COGS and recorded operating expenses</p></div>
+</div><section class="cash-net"><div><span>Cash after paying the school</span><strong id="demo-net-cash">—</strong></div><p>Estimated cash less unpaid school balance. This is not net profit.</p></section><section class="card demo-pnl"><p class="pnl-tag">STATEMENT OF OPERATIONS</p><h2>Profit & Loss (P&L)</h2>
+<div class="demo-pnl-line"><span>Snack sales</span><strong id="demo-pnl-sales">—</strong></div>
+<div class="demo-pnl-line"><span>− Cost of goods sold</span><strong id="demo-pnl-cogs">—</strong></div>
+<div class="demo-pnl-line featured"><span>= Gross profit</span><strong id="demo-pnl-gross">—</strong></div>
+<div class="demo-pnl-line"><span>− Other operating expenses</span><strong id="demo-pnl-expenses">—</strong></div>
+<div class="demo-pnl-line bottom"><span>= Net operating profit</span><strong id="demo-pnl-net">—</strong></div>
+<p class="muted">School loan repayments change cash and debt, not net profit a second time.</p>
+</section>
+<section class="card"><h2>Operating expenses</h2>
+<div id="demo-expense-admin" style="display:none"><form id="demo-expense-form" class="inline" style="flex-wrap:wrap">
+<input id="demo-expense-amount" type="number" class="field" min=".01" step=".01" placeholder="Amount paid" required style="max-width:140px">
+<select id="demo-expense-method" class="field" style="max-width:140px"><option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="stripe">Stripe</option><option value="other">Other funds</option></select>
+<input id="demo-expense-note" class="field" required placeholder="Expense description" maxlength="120" style="max-width:230px">
+<button type="submit" class="btn primary">Record practice expense</button></form>
+<p id="demo-expense-status" class="status"></p></div>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Description</th><th>Paid with</th><th>Amount</th></tr></thead>
+<tbody id="demo-expenses"><tr><td colspan="4">No expenses recorded</td></tr></tbody></table></div></section><div id="finance-metrics" class="metrics"></div><div class="card" id="demo-school-panel"><div class="card-head"><h2>School repayment progress</h2><span id="demo-paid-percent" class="demo-pill">0% repaid</span></div>
  <div class="school-track"><div id="demo-progress-fill"></div></div>
  <p id="demo-school-summary" class="muted">$282.11 owed · $0.00 repaid</p>
  <div id="demo-school-payments" class="table-wrap"><table><thead><tr><th>When</th><th>Paid</th><th>Method</th></tr></thead><tbody id="demo-school-history"><tr><td colspan="3">No payments yet</td></tr></tbody></table></div>
@@ -144,8 +168,14 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 <section class="page" id="page-overview"><div class="card-head"><div><h1>Finance Overview</h1><p class="muted">Your simplified finance screen, with activity included.</p></div><span class="demo-pill">View only</span></div><div class="school-hero-grid">
  <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-overview-cash">—</strong><p>Cash in practice drawer, adjusted for payments</p></div>
  <div class="school-hero owed"><span>STILL OWED TO SCHOOL</span><strong id="demo-overview-debt">—</strong><p>Started at $282.11</p></div>
- <div class="school-hero profit"><span>GROSS PROFIT</span><strong id="demo-overview-profit">—</strong><p>Sales minus snack costs, before other expenses</p></div>
-</div><section class="cash-net"><div><span>Cash minus school balance</span><strong id="demo-overview-net">—</strong></div><p>Cash coverage is not net profit.</p></section><div id="overview-metrics" class="metrics"></div><div class="card"><h2>Payment methods</h2><div id="overview-payments" class="cols3"></div></div><div class="card"><h2>School balance and recent repayments</h2>
+ <div class="school-hero profit"><span>NET OPERATING PROFIT</span><strong id="demo-overview-profit">—</strong><p>Revenue minus COGS and operating costs</p></div>
+</div><section class="cash-net"><div><span>Cash minus school balance</span><strong id="demo-overview-net">—</strong></div><p>Cash coverage is not net profit.</p></section><section class="card demo-pnl"><p class="pnl-tag">READ-ONLY PROFIT & LOSS</p><h2>P&L summary</h2>
+<div class="demo-pnl-line"><span>Snack sales</span><strong id="demo-overview-sales">—</strong></div>
+<div class="demo-pnl-line"><span>− Cost of goods sold</span><strong id="demo-overview-cogs">—</strong></div>
+<div class="demo-pnl-line featured"><span>= Gross profit</span><strong id="demo-overview-gross">—</strong></div>
+<div class="demo-pnl-line"><span>− Other operating expenses</span><strong id="demo-overview-expenses">—</strong></div>
+<div class="demo-pnl-line bottom"><span>= Net operating profit</span><strong id="demo-overview-pnl-net">—</strong></div>
+<p class="muted">Read only. School repayments are not deducted from profit again.</p></section><div id="overview-metrics" class="metrics"></div><div class="card"><h2>Payment methods</h2><div id="overview-payments" class="cols3"></div></div><div class="card"><h2>School balance and recent repayments</h2>
  <div class="school-track"><div id="demo-overview-progress"></div></div>
  <p id="demo-overview-school-info">$282.11 owed · $0.00 repaid</p>
  <p class="muted">Read-only: only the Administrator can record payments in the practice Finance screen.</p>
