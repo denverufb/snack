@@ -43,6 +43,14 @@ function enter(role){
   '<div><span class="preview-kicker">INTERACTIVE TEST ACCOUNT</span>'+
   '<strong id="preview-account-name"></strong>'+
   '<small>Use this account as a cashier, stocker, or viewer would. Test changes stay in this window.</small></div>'+
+  '<div class="role-preview-switch"><label for="role-preview-switcher">Switch account</label>'+
+    '<select id="role-preview-switcher" aria-label="Switch test account">'+
+      '<option value="admin">Administrator</option>'+
+      '<option value="cashier">Cashier</option>'+
+      '<option value="finance">Finance</option>'+
+      '<option value="stocker">Stocker</option>'+
+      '<option value="finance_viewer">Finance Viewer</option>'+
+    '</select></div>'+
   '<button type="button" class="role-preview-exit" id="role-preview-exit">Return to Admin</button>'+
   '</div>'+
   '<div class="role-preview-shell">'+
@@ -51,12 +59,18 @@ function enter(role){
   '</div>';
  document.body.appendChild(modal);
  overlay=modal;
- modal.querySelector('#preview-account-name').textContent=
-   'Signed into '+roleNames[role]+' · Practice Mode';
+ const name=modal.querySelector('#preview-account-name');
  const frame=modal.querySelector('#preview-frame');
- // An isolated page containing NO Supabase client, credentials or network calls.
- // allow-same-origin is intentionally not included in the sandbox.
- frame.src='role-demo.html?role='+encodeURIComponent(role);
+ const switcher=modal.querySelector('#role-preview-switcher');
+ const showRole=selected=>{
+  name.textContent='Signed into '+roleNames[selected]+' · Practice Mode';
+  // An isolated page containing NO Supabase client, credentials or network calls.
+  // allow-same-origin is intentionally not included in the sandbox.
+  frame.src='role-demo.html?role='+encodeURIComponent(selected);
+ };
+ switcher.value=role;
+ switcher.addEventListener('change',()=>showRole(switcher.value));
+ showRole(role);
  const exit=modal.querySelector('#role-preview-exit');
  exit.addEventListener('click',close);
  modal.addEventListener('keydown',event=>{
