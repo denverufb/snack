@@ -28,7 +28,7 @@ async function draw(){
   const unit=qty&&cost!==null?money(cost/qty):'Needs cost';
   return '<tr><td><strong>'+esc(sn.name)+'</strong></td><td class="mono">'+esc(sn.barcode)+'</td><td>'+Number(sn.price).toFixed(2)+' USD ('+sn.price+' pt)</td><td>'+unit+'</td><td>'+(qty??'—')+'</td><td>'+(sn.stock??'Untracked')+'</td><td>'+(sn.active?'Active':'Inactive')+'</td><td class="actions">'+
   (window.PANTRY_IS_ADMIN ? '<button type="button" class="btn smallbtn" data-manage="edit" data-code="'+esc(sn.barcode)+'">Edit</button> ' : '')+
-  (window.PANTRY_IS_ADMIN ? '<button type="button" class="btn smallbtn" data-manage="stock" data-code="'+esc(sn.barcode)+'">Set stock</button> ' : '')+
+  (window.PANTRY_CAN_MANAGE_STOCK ? '<button type="button" class="btn smallbtn" data-manage="stock" data-code="'+esc(sn.barcode)+'">Set stock</button> ' : '')+
   (window.PANTRY_IS_ADMIN ? '<button type="button" class="btn smallbtn danger" data-manage="remove" data-code="'+esc(sn.barcode)+'">Remove</button>' : 'View only')+'</td></tr>';
  }).join('')||'<tr><td colspan="8" class="empty">No snacks match.</td></tr>';
 }
@@ -67,6 +67,7 @@ $('snack-rows').addEventListener('click',async e=>{
   $('snack-barcode').focus();window.scrollTo({top:0,behavior:'smooth'});return;
  }
  if(btn.dataset.manage==='stock'){
+  if(!window.PANTRY_CAN_MANAGE_STOCK)return alert('Stock count permission required.');
   const raw=prompt('Actual stock on hand for '+sn.name+':',sn.stock??'');
   if(raw===null)return;const count=Number(raw);
   if(!raw.trim()||!Number.isInteger(count)||count<0){alert('Enter a nonnegative whole number.');return;}
