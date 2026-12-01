@@ -54,6 +54,9 @@ const snackForm=$('snack-form')?.closest('section.card');
 const summaryNav=document.querySelector('[data-tab="finance-overview"]');
 let role=null,opening=false;
 let cashiers=[],selectedCashierId=null;
+let staffFilter='all',editingStaffId=null;
+const staffRoleLabels={cashier:'Cashier',staff:'Cashier',finance:'Finance',stocker:'Stocker',finance_viewer:'Finance Viewer'};
+const staffModules=['pos','students','snacks','activity','finances','overview','stock_edit'];
 
 function applyAccess({isAdmin=false,canViewActivity=false,canViewFinances=false,
  canCheckout=false,canViewStudents=false,canViewSnacks=false,canManageStock=false,
@@ -125,31 +128,67 @@ async function loadAccount(){
   ).join('')||'<tr><td colspan="4">No tab activity yet.</td></tr>';
  }catch(e){notice.textContent='Administrator setup unavailable: '+e.message;}
 }
-async function loadCashiers(){
- if(!window.PANTRY_IS_ADMIN)return;
- const status=$('cashier-status');
- status.textContent='Loading cashier accounts...';
- try{
-  const data=await rpc('get_admin_cashiers');
-  cashiers=data.cashiers||[];
-  $('cashier-count').textContent=(data.active_count||0)+' of '+(data.limit||15)+' active';
-  $('cashier-create').disabled=Number(data.active_count||0)>=Number(data.limit||15);
-  const roleName={cashier:'Cashier',staff:'Cashier',finance:'Finance',stocker:'Stocker',finance_viewer:'Finance Viewer'};
-  cashiers=cashiers.map(x=>({...x,role:x.role||'cashier'}));
-  $('cashier-rows').innerHTML=cashiers.map(c=>
+function showStaffAccounts(){
+ const shown=cashiers.filter(c=>staffFilter==='all'||(staffFilter!=='admin'&&(c.role==='staff'?'cashier':c.role)===staffFilter));
+ $('staff-primary-admin').style.display=staffFilter==='all'||staffFilter==='admin'?'flex':'none';
+ for(const button of document.querySelectorAll('[data-staff-filter]')){
+  button.classList.toggle('selected',button.dataset.staffFilter===staffFilter);
+ }
+ $('cashier-rows').innerHTML=shown.map(c=>
    '<tr class="'+(c.active?'':'inactive')+'"><td><strong>'+esc(c.display_name)+'</strong></td>'+
    '<td>'+esc(c.email||'Not recorded')+'</td><td><select class="field" aria-label="Role for '+esc(c.display_name)+'" data-cashier-role="'+esc(c.id)+'">'+
-   ['cashier','finance','stocker','finance_viewer'].map(value=>'<option value="'+value+'" '+((c.role==='staff'?'cashier':c.role)===value?'selected':'')+'>'+roleName[value]+'</option>').join('')+
+   ['cashier','finance','stocker','finance_viewer'].map(value=>'<option value="'+value+'" '+((c.role==='staff'?'cashier':c.role)===value?'selected':'')+'>'+staffRoleLabels[value]+'</option>').join('')+
    '</select></td><td><span class="tag '+(c.active?'green':'')+'">'+(c.active?'Active':'Disabled')+'</span></td>'+
    '<td>'+Number(c.purchase_count||0)+'</td><td>'+cash(c.sales_total)+'</td>'+
    '<td>'+(c.last_sale?esc(new Date(c.last_sale).toLocaleString()):'No purchases')+'</td>'+
-   '<td class="actions"><button class="btn smallbtn" data-cashier-action="history" data-id="'+c.id+'">Purchases</button> '+
+   '<td class="actions"><button class="btn smallbtn primary" data-cashier-action="access" data-id="'+c.id+'">Access</button> '+
+   '<button class="btn smallbtn" data-cashier-action="history" data-id="'+c.id+'">Purchases</button> '+
    '<button class="btn smallbtn" data-cashier-action="toggle" data-id="'+c.id+'">'+(c.active?'Disable':'Enable')+'</button> '+
    (c.email?'<button class="btn smallbtn" data-cashier-action="reset" data-id="'+c.id+'">Reset password</button>':'')+'</td></tr>'
-  ).join('')||'<tr><td colspan="8" class="empty">No staff accounts yet.</td></tr>';
-  status.textContent='Cashier accounts are ready.';
+ ).join('')||'<tr><td colspan="8" class="empty">'+(staffFilter==='admin'?'The primary administrator is shown above.':'No accounts in this category.')+'</td></tr>';
+}
+function openStaffAccess(account){
+ if(!account||!window.PANTRY_IS_ADMIN)return;
+ editingStaffId=account.id;
+ $('staff-access-title').textContent='Access for '+account.display_name+' · '+(staffRoleLabels[account.role]||'Cashier');
+ for(const module of staffModules){
+  const checkbox=$('staff-access-form').elements.namedItem(module);
+  if(checkbox)checkbox.checked=account.access?.[module]===true;
+ }
+ $('staff-access-status').textContent='Changes will only affect this account. Your own Admin controls remain private.';
+ $('staff-access-editor').classList.remove('hidden');
+ $('staff-access-editor').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeStaffAccess(){
+ editingStaffId=null;
+ $('staff-access-editor').classList.add('hidden');
+}
+async function loadCashiers(){
+ if(!window.PANTRY_IS_ADMIN)return;
+ const status=$('cashier-status');
+ status.textContent='Loading staff accounts...';
+ try{
+  const data=await rpc('get_admin_cashiers');
+  cashiers=(data.cashiers||[]).map(x=>({...x,role:x.role||'cashier'}));
+  const active=Number(data.active_count||0),limit=Number(data.limit||15);
+  $('cashier-count').textContent=active+' of '+limit+' active staff accounts';
+  $('cashier-create').disabled=active>=limit;
+  const counts={all:cashiers.length+1,admin:1,cashier:0,finance:0,stocker:0,finance_viewer:0};
+  for(const employee of cashiers){
+   const role=employee.role==='staff'?'cashier':employee.role;
+   if(Object.hasOwn(counts,role))counts[role]++;
+  }
+  for(const [role,count] of Object.entries(counts)){
+   const node=$('role-count-'+role);if(node)node.textContent=count;
+  }
+  showStaffAccounts();
+  if(editingStaffId){
+   const current=cashiers.find(c=>c.id===editingStaffId);
+   if(current)openStaffAccess(current);else closeStaffAccess();
+  }
+  status.textContent='Choose an account type above, or select Access beside a staff member to edit their sections.';
  }catch(e){
-  status.textContent='Cashier accounts are unavailable. Run upgrade_cashier_accounts.sql. '+e.message;
+  status.textContent='Staff access is unavailable. Run RESTORE_ADMIN_AND_CUSTOM_ACCESS.sql in Supabase. '+e.message;
  }
 }
 async function loadCashierPurchases(staffId){
@@ -257,9 +296,35 @@ $('cashier-form')?.addEventListener('submit',async e=>{
   e.target.reset();
   const createdName=data?.cashier?.display_name||displayName;
   await loadCashiers();
-  status.textContent='Created '+createdName+'. Share the temporary password privately; it will be replaced at first sign-in.';
+  status.textContent='Created '+createdName+' as '+(staffRoleLabels[staffRole]||staffRole)+'. Share the temporary password privately.';
  }catch(err){status.textContent='Account creation failed: '+err.message;}
  finally{button.disabled=cashiers.filter(c=>c.active).length>=15;}
+});
+$('staff-role-filters')?.addEventListener('click',e=>{
+ const button=e.target.closest('[data-staff-filter]');
+ if(!button||!window.PANTRY_IS_ADMIN)return;
+ staffFilter=button.dataset.staffFilter;
+ closeStaffAccess();showStaffAccounts();
+});
+$('staff-access-cancel')?.addEventListener('click',closeStaffAccess);
+$('staff-access-form')?.addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!window.PANTRY_IS_ADMIN||!editingStaffId)return;
+ const staff=cashiers.find(c=>c.id===editingStaffId);
+ if(!staff)return;
+ const access=Object.fromEntries(staffModules.map(module=>[
+  module,Boolean(e.target.elements.namedItem(module)?.checked)
+ ]));
+ const button=$('staff-access-save');
+ button.disabled=true;
+ $('staff-access-status').textContent='Saving account permissions...';
+ try{
+  await rpc('set_pantry_staff_access',{p_staff_id:staff.id,p_access:access});
+  await loadCashiers();
+  $('staff-access-status').textContent='Saved access for '+staff.display_name+'. This does not grant Admin or personal account access.';
+ }catch(error){
+  $('staff-access-status').textContent='Could not save permissions: '+error.message;
+ }finally{button.disabled=false;}
 });
 $('cashier-rows')?.addEventListener('change',async e=>{
  const select=e.target.closest('[data-cashier-role]');
@@ -273,7 +338,7 @@ $('cashier-rows')?.addEventListener('change',async e=>{
  select.disabled=true;
  try{
   await rpc('set_pantry_staff_role',{p_staff_id:account.id,p_role:nextRole});
-  await loadCashiers();
+  closeStaffAccess();await loadCashiers();
   $('cashier-status').textContent='Updated '+account.display_name+' to '+nextRole.replace('_',' ')+'.';
  }catch(error){
   select.disabled=false;
@@ -284,6 +349,9 @@ $('cashier-rows')?.addEventListener('change',async e=>{
 $('cashier-rows')?.addEventListener('click',async e=>{
  const button=e.target.closest('[data-cashier-action]');if(!button||!window.PANTRY_IS_ADMIN)return;
  const cashier=cashiers.find(c=>c.id===button.dataset.id);if(!cashier)return;
+ if(button.dataset.cashierAction==='access'){
+  openStaffAccess(cashier);return;
+ }
  if(button.dataset.cashierAction==='history'){
   selectedCashierId=cashier.id;
   await loadCashierPurchases(cashier.id);
