@@ -43,7 +43,7 @@ const state={
    snack:'Skittles',method:'stripe',amount:2,cost:.93}
  ],
  selected:null,mode:'points',tender:'cash',cart:[],current:null,
- adminMode:'points',drawerSample:10
+ adminMode:'points',drawerSample:234,schoolOpening:282.11,schoolPayments:[]
 };
 let currentRole=role;
 function status(id,msg,bad=false){
@@ -268,6 +268,10 @@ function metric(label,value){
   '<strong>'+escapeHtml(String(value))+'</strong></div>';
 }
 function financials(){
+ const schoolPaid=state.schoolPayments.reduce((total,x)=>total+x.amount,0);
+ const schoolRemaining=Math.max(0,state.schoolOpening-schoolPaid);
+ const cashRepayments=state.schoolPayments.filter(x=>x.method==='cash')
+   .reduce((sum,x)=>sum+x.amount,0);
  const sales=state.events.filter(x=>x.kind==='sale');
  const receipts=state.events.filter(x=>x.kind==='reload'||
   (x.kind==='sale'&&x.method!=='points'));
@@ -279,7 +283,8 @@ function financials(){
  return {
   sold:sales.length,revenue,costs,profit:revenue-costs,stockValue,
   cash:received('cash'),cashapp:received('cash_app'),stripe:received('stripe'),
-  liquid:state.drawerSample+
+  schoolRemaining,schoolPaid,schoolOpening:state.schoolOpening,
+  liquid:state.drawerSample-cashRepayments+
    state.events.filter(x=>x.kind==='reload'&&x.method==='cash'&&
      x.at.getTime()>state.started).reduce((sum,x)=>sum+x.amount,0)+
    state.events.filter(x=>x.kind==='sale'&&x.method==='cash'&&
@@ -288,6 +293,29 @@ function financials(){
 }
 function renderFinances(){
  const f=financials();
+ const margin=f.liquid-f.schoolRemaining;
+ for(const [id,value] of Object.entries({
+  'demo-cash':fmt(f.liquid),'demo-overview-cash':fmt(f.liquid),
+  'demo-school-due':fmt(f.schoolRemaining),
+  'demo-overview-debt':fmt(f.schoolRemaining),
+  'demo-gross-profit':fmt(f.profit),
+  'demo-overview-profit':fmt(f.profit),
+  'demo-net-cash':(margin<0?'-':'')+fmt(Math.abs(margin)),
+  'demo-overview-net':(margin<0?'-':'')+fmt(Math.abs(margin))
+ })){const node=$(id);if(node)node.textContent=value;}
+ const pct=f.schoolOpening===0?100:Math.min(100,100*f.schoolPaid/f.schoolOpening);
+ $('demo-paid-percent').textContent=pct.toFixed(1)+'% repaid';
+ $('demo-progress-fill').style.width=pct+'%';
+ $('demo-overview-progress').style.width=pct+'%';
+ $('demo-school-summary').textContent=
+  fmt(f.schoolOpening)+' originally owed · '+fmt(f.schoolPaid)+' paid back · '+
+  fmt(f.schoolRemaining)+' remaining';
+ $('demo-overview-school-info').textContent=$('demo-school-summary').textContent;
+ $('demo-repay-admin').style.display=currentRole==='admin'?'':'none';
+ $('demo-school-history').innerHTML=state.schoolPayments.map(p=>
+  '<tr><td>'+when(p.date)+'</td><td>'+fmt(p.amount)+'</td><td>'+
+  payLabel(p.method)+'</td></tr>').join('')||
+  '<tr><td colspan="3">No school repayments recorded yet.</td></tr>';
  const details=[
   ['Cash on hand (demo count)',fmt(f.liquid)],
   ['Snack sales',fmt(f.revenue)],['Units sold',f.sold],
@@ -411,5 +439,26 @@ $('snack-rows').addEventListener('click',e=>{
 });
 $('activity-filter').addEventListener('change',renderActivity);
 $('classic-open-pos').addEventListener('click',()=>navigate('pos'));
+$('demo-school-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(currentRole!=='admin')return;
+ const amount=Number($('demo-school-amount').value);
+ const method=$('demo-school-method').value;
+ const remaining=financials().schoolRemaining;
+ if(!Number.isFinite(amount)||amount<=0||
+  Math.abs(amount*100-Math.round(amount*100))>0.00001){
+  status('demo-school-status','Enter a positive amount with up to two decimal places.',true);
+  return;
+ }
+ if(amount>remaining+0.000001){
+  status('demo-school-status','Payment exceeds the '+fmt(remaining)+' owed.',true);
+  return;
+ }
+ state.schoolPayments.unshift({date:new Date(),amount,method});
+ status('demo-school-status','Recorded practice payment of '+fmt(amount)+
+  '. Remaining owed: '+fmt(financials().schoolRemaining)+'.');
+ $('demo-school-form').reset();
+ renderAll();
+});
 $('owner-mode').addEventListener('change',e=>{state.adminMode=e.target.value});
 })();
