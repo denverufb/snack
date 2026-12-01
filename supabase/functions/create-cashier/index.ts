@@ -48,11 +48,15 @@ Deno.serve(async (request) => {
     return response(origin, 403, { error: 'Administrator only' })
   }
 
-  let input: { display_name?: unknown; email?: unknown; password?: unknown }
+  let input: { display_name?: unknown; email?: unknown; password?: unknown; role?: unknown }
   try { input = await request.json() } catch { return response(origin, 400, { error: 'Invalid request' }) }
   const displayName = String(input.display_name ?? '').trim()
   const email = String(input.email ?? '').trim().toLowerCase()
   const password = String(input.password ?? '')
+  const role = String(input.role ?? 'cashier').trim().toLowerCase()
+  if (!['cashier', 'finance', 'stocker', 'finance_viewer'].includes(role)) {
+    return response(origin, 400, { error: 'Choose a valid role: Cashier, Finance, Stocker or Finance Viewer' })
+  }
   if (displayName.length < 2 || displayName.length > 100) {
     return response(origin, 400, { error: 'Enter a cashier name from 2 to 100 characters' })
   }
@@ -64,7 +68,7 @@ Deno.serve(async (request) => {
   }
 
   const { count, error: countError } = await service
-    .from('staff').select('id', { count: 'exact', head: true }).eq('role', 'staff').eq('active', true)
+    .from('staff').select('id', { count: 'exact', head: true }).neq('role', 'admin').eq('active', true)
   if (countError) return response(origin, 500, { error: 'Could not check cashier capacity' })
   if ((count ?? 0) >= 15) return response(origin, 409, { error: 'All 15 active cashier slots are in use' })
 
@@ -86,7 +90,7 @@ Deno.serve(async (request) => {
     display_name: displayName,
     email,
     active: true,
-    role: 'staff',
+    role,
   })
   if (staffError) {
     await service.auth.admin.deleteUser(created.user.id)
@@ -94,6 +98,6 @@ Deno.serve(async (request) => {
   }
 
   return response(origin, 201, {
-    cashier: { id: created.user.id, display_name: displayName, email, active: true },
+    cashier: { id: created.user.id, display_name: displayName, email, active: true, role },
   })
 })
