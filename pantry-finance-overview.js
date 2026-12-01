@@ -40,11 +40,9 @@ function renderPnl(data){
   'overview-pnl-expenses':'−'+money(data.operating_expenses),
   'overview-pnl-net':net===null?'Not final':signed(Number(net)),
   'overview-net-profit':net===null?'Not final':signed(Number(net)),
-  'overview-operating-expenses':money(data.operating_expenses),
-  'overview-profit-hero':net===null?'—':signed(Number(net))
+  'overview-operating-expenses':money(data.operating_expenses)
  };
  for(const [id,value] of Object.entries(values))set(id,value);
- document.querySelector('#tab-finance-overview .finance-hero-profit')?.classList.toggle('negative',net!==null&&Number(net)<0);
  const warnings=[];
  if(!complete)warnings.push(data.missing_cost_sales+' sold snack(s) are missing cost details, so final profit is unknown.');
  if(data.estimated_legacy_sales)warnings.push(data.estimated_legacy_sales+' old sales have estimated COGS.');
@@ -84,16 +82,33 @@ function renderSchool(school,cash){
   'Cash remaining after covering the school obligation: '+money(afterDebt)+'. This is not net profit.');
  $('overview-after-debt').style.color=afterDebt<0?'#b4432c':'#0a825e';
 }
+function renderFunds(pos){
+ const enough=pos.cash_app_balance!==null&&pos.physical_cash!==null;
+ const gap=enough?pos.net_after_school:pos.cash_only_after_school;
+ const txt=gap===null?'—':signed(Number(gap));
+ const desc=gap===null?'Count the physical cash before calculating available funds.':
+   'Money available after '+money(pos.school_due)+' owed to school, using '+
+   (enough?'physical cash and a verified Cash App balance.':'physical cash only. Verify the Cash App balance to include it.');
+ set('overview-profit-hero',txt);
+ set('overview-net-hero-caption',desc);
+ set('overview-after-debt',txt);
+ set('overview-after-debt-note',desc+' This is not accounting operating profit.');
+ const el=document.querySelector('#tab-finance-overview .finance-hero-profit');
+ el?.classList.toggle('negative',gap!==null&&Number(gap)<0);
+ const net=$('overview-after-debt');
+ if(net)net.style.color=gap===null?'':Number(gap)<0?'#a74432':'#0b875d';
+}
 async function refresh(){
  if(!window.PANTRY_CAN_VIEW_FINANCE_SUMMARY)return;
  if(busy){refreshRequested=true;return;}
  busy=true;set('overview-status','Loading financial reports...');
  try{
-  const [base,pnl,school,cash]=await Promise.all([
+  const [base,pnl,school,cash,funds]=await Promise.all([
    db.rpc('get_pantry_finance_overview'),
    db.rpc('get_pantry_pnl',{p_period:'all'}),
    db.rpc('get_pantry_school_finances'),
-   db.rpc('get_pantry_liquid_cash')
+   db.rpc('get_pantry_liquid_cash'),
+   db.rpc('get_pantry_funds_position')
   ]);
   if(base.error)throw base.error;
   renderBase(base.data||{});
@@ -104,6 +119,8 @@ async function refresh(){
    set('overview-school-caption','School cash and repayments need the finance SQL upgrade.');
    set('overview-after-debt-note',(school.error||cash.error).message);
   }else renderSchool(school.data||{},cash.data||{});
+  if(funds.error){set('overview-net-hero-caption','Run CASHAPP_RECONCILE_EXCLUDE_PERSONAL_TAB.sql for verified net funds.');}
+  else renderFunds(funds.data||{});
   const cautions=[];
   if(Number(base.data?.untracked_stock_count)>0)cautions.push('Some inventory quantities are not tracked.');
   set('overview-status','Read-only. School debt is tracked separately from profit. '+cautions.join(' '));
