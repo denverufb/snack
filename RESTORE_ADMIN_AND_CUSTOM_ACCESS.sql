@@ -345,6 +345,28 @@ BEGIN
 END;
 $label$;
 
+-- Hide personal administrator account balances from Finance staff at the
+-- RPC level, not only from the user interface. Aggregated snack sales remain
+-- included in business totals for accurate accounting.
+DO $privateFinance$
+DECLARE f regprocedure; definition text; revised text;
+BEGIN
+ f:=to_regprocedure('public.get_snack_finances()');
+ IF f IS NULL THEN RAISE EXCEPTION 'Missing financial report function'; END IF;
+ definition:=pg_get_functiondef(f::oid);
+ IF strpos(definition,'RETURN result;')>0 THEN
+  revised:=replace(definition,'RETURN result;',
+    'IF NOT public.is_pantry_admin() THEN result := result - ''tab_charges'' - ''tab_payments'' - ''tab_balance''; END IF; RETURN result;');
+ ELSIF strpos(definition,'RETURN report;')>0 THEN
+  revised:=replace(definition,'RETURN report;',
+    'IF NOT public.is_pantry_admin() THEN report := report - ''tab_charges'' - ''tab_payments'' - ''tab_balance''; END IF; RETURN report;');
+ ELSE
+  RAISE EXCEPTION 'Finance report shape changed; cannot safely protect personal account fields';
+ END IF;
+ EXECUTE revised;
+END;
+$privateFinance$;
+
 REVOKE ALL ON FUNCTION public.is_pantry_admin(),public.has_pantry_access(text),
  public.can_pantry_checkout(),public.can_pantry_register_students(),
  public.can_pantry_stock(),public.can_pantry_activity(),
