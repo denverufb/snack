@@ -57,6 +57,22 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 .note{font-size:12px;color:#6d8794;margin-top:9px}
 @media(max-width:850px){.pos-columns,.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:1fr}}
 @media(max-width:560px){.main{padding:0 11px}.pos-wrap{padding:14px}.pos-card{padding:17px}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr}.role-chip{font-size:10px;padding:7px}.header{padding:12px}.nav{padding:12px}.pos-head h1{font-size:23px}.pos-chip{font-size:9px}.inline{flex-wrap:wrap}}
+.school-hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.school-hero{border-radius:16px;padding:21px;color:white;min-height:155px;display:flex;flex-direction:column;justify-content:space-between}
+.school-hero.cash{background:linear-gradient(120deg,#006b48,#0ba56e)}
+.school-hero.owed{background:linear-gradient(120deg,#77420c,#bc6d22)}
+.school-hero.profit{background:linear-gradient(120deg,#15466b,#2776a9)}
+.school-hero span{font-size:11px;font-weight:800;letter-spacing:1.1px}
+.school-hero strong{font-size:clamp(28px,3vw,38px);margin:9px 0}
+.school-hero p{margin:0;color:#ecfdf5;font-size:12px}
+.cash-net{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#e8f2f5;border:1px solid #cee3e9;border-radius:13px;padding:17px;margin-bottom:17px}
+.cash-net span{font-size:12px;color:#47677b;font-weight:700;display:block}.cash-net strong{font-size:25px;color:#b54c2a}
+.cash-net p{font-size:12px;color:#657f90;margin:0}
+.school-track{height:12px;background:#e3ebe8;border-radius:99px;overflow:hidden;margin:15px 0}
+.school-track>div{background:#10a66f;width:0%;height:100%}
+.school-demo-repay{background:#f3f9f7;border:1px solid #d5e7df;padding:14px;border-radius:12px;margin-top:17px}
+.school-demo-repay h3{margin:0 0 12px}
+@media(max-width:850px){.school-hero-grid{grid-template-columns:1fr}.cash-net{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -109,8 +125,31 @@ label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
 </div></section>
 <section class="page" id="page-snacks"><div class="card-head"><h1>Snacks & Inventory</h1><span id="stock-role-note" class="demo-pill">Stock count access</span></div><div class="card"><div class="card-head"><h2>Available snacks</h2><input class="field" style="max-width:280px" id="snack-search" placeholder="Find a snack..."></div><div class="table-wrap"><table><thead><tr><th>Snack</th><th>Barcode</th><th>Price</th><th>Current stock</th><th>Action</th></tr></thead><tbody id="snack-rows"></tbody></table></div><p id="stock-status" class="status"></p></div></section>
 <section class="page" id="page-activity"><div class="card-head"><h1>Activity</h1><span class="demo-pill">Read-only transactions</span></div><div class="card"><div class="card-head"><h2>Recent transactions</h2><select class="field" style="max-width:220px" id="activity-filter"><option value="all">All transactions</option><option value="sale">Snack sales</option><option value="reload">Point reloads</option><option value="stock">Stock changes</option></select></div><div class="table-wrap"><table><thead><tr><th>When</th><th>Student / action</th><th>Item</th><th>Method</th><th>Amount</th></tr></thead><tbody id="activity-rows"></tbody></table></div></div></section>
-<section class="page" id="page-finances"><div class="card-head"><div><h1>Finances</h1><p class="muted">Full financial reporting. No edit controls.</p></div><span class="demo-pill">Read only</span></div><div id="finance-metrics" class="metrics"></div><div class="two-col"><div class="card"><h2>Payments collected</h2><div id="payment-metrics" class="cols3"></div></div><div class="card"><h2>Profit and inventory</h2><p class="muted">Gross profit is snack sales minus cost of goods sold. Demo data only.</p><div id="product-profit"></div></div></div></section>
-<section class="page" id="page-overview"><div class="card-head"><div><h1>Finance Overview</h1><p class="muted">Your simplified finance screen, with activity included.</p></div><span class="demo-pill">View only</span></div><div id="overview-metrics" class="metrics"></div><div class="card"><h2>Payment methods</h2><div id="overview-payments" class="cols3"></div></div><div class="card"><h2>Recent activity</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Snack or action</th><th>Payment</th><th>Amount</th></tr></thead><tbody id="overview-rows"></tbody></table></div></div></section>
+<section class="page" id="page-finances"><div class="card-head"><div><h1>Finances</h1><p class="muted">Full financial reporting. No edit controls.</p></div><span class="demo-pill">Read only</span></div><div class="school-hero-grid">
+ <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-cash">—</strong><p>Estimated cash in the practice drawer</p></div>
+ <div class="school-hero owed"><span>OWED TO SCHOOL</span><strong id="demo-school-due">—</strong><p>School balance remaining after repayments</p></div>
+ <div class="school-hero profit"><span>GROSS PROFIT</span><strong id="demo-gross-profit">—</strong><p>Snack sales less inventory cost, not net profit</p></div>
+</div><section class="cash-net"><div><span>Cash after paying the school</span><strong id="demo-net-cash">—</strong></div><p>Estimated cash less unpaid school balance. This is not net profit.</p></section><div id="finance-metrics" class="metrics"></div><div class="card" id="demo-school-panel"><div class="card-head"><h2>School repayment progress</h2><span id="demo-paid-percent" class="demo-pill">0% repaid</span></div>
+ <div class="school-track"><div id="demo-progress-fill"></div></div>
+ <p id="demo-school-summary" class="muted">$282.11 owed · $0.00 repaid</p>
+ <div id="demo-school-payments" class="table-wrap"><table><thead><tr><th>When</th><th>Paid</th><th>Method</th></tr></thead><tbody id="demo-school-history"><tr><td colspan="3">No payments yet</td></tr></tbody></table></div>
+ <div id="demo-repay-admin" style="display:none" class="school-demo-repay">
+ <h3>Record a practice payment to the school</h3>
+ <form id="demo-school-form" class="inline">
+ <input id="demo-school-amount" type="number" class="field" min=".01" step=".01" placeholder="Amount paid" required style="max-width:170px">
+ <select id="demo-school-method" class="field" style="max-width:170px"><option value="cash">Cash</option><option value="cash_app">Cash App</option><option value="stripe">Stripe</option><option value="other">Other</option></select>
+ <button class="btn primary" type="submit">Record payment</button></form></div>
+ <p id="demo-school-status" class="status"></p>
+ </div><div class="two-col"><div class="card"><h2>Payments collected</h2><div id="payment-metrics" class="cols3"></div></div><div class="card"><h2>Profit and inventory</h2><p class="muted">Gross profit is snack sales minus cost of goods sold. Demo data only.</p><div id="product-profit"></div></div></div></section>
+<section class="page" id="page-overview"><div class="card-head"><div><h1>Finance Overview</h1><p class="muted">Your simplified finance screen, with activity included.</p></div><span class="demo-pill">View only</span></div><div class="school-hero-grid">
+ <div class="school-hero cash"><span>CASH ON HAND</span><strong id="demo-overview-cash">—</strong><p>Cash in practice drawer, adjusted for payments</p></div>
+ <div class="school-hero owed"><span>STILL OWED TO SCHOOL</span><strong id="demo-overview-debt">—</strong><p>Started at $282.11</p></div>
+ <div class="school-hero profit"><span>GROSS PROFIT</span><strong id="demo-overview-profit">—</strong><p>Sales minus snack costs, before other expenses</p></div>
+</div><section class="cash-net"><div><span>Cash minus school balance</span><strong id="demo-overview-net">—</strong></div><p>Cash coverage is not net profit.</p></section><div id="overview-metrics" class="metrics"></div><div class="card"><h2>Payment methods</h2><div id="overview-payments" class="cols3"></div></div><div class="card"><h2>School balance and recent repayments</h2>
+ <div class="school-track"><div id="demo-overview-progress"></div></div>
+ <p id="demo-overview-school-info">$282.11 owed · $0.00 repaid</p>
+ <p class="muted">Read-only: only the Administrator can record payments in the practice Finance screen.</p>
+</div><div class="card"><h2>Recent activity</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Snack or action</th><th>Payment</th><th>Amount</th></tr></thead><tbody id="overview-rows"></tbody></table></div></div></section>
 <section class="page" id="page-admin"><div class="card-head"><h1>Administrator Settings</h1><span class="demo-pill">Full access</span></div><div class="card"><h2>My account: points or running tab</h2><label for="owner-mode">Payment mode for administrator student account</label><select id="owner-mode" class="field" style="max-width:300px"><option value="points">Prepaid points</option><option value="tab">Running tab</option></select><p class="note">Changing this setting affects this test account only.</p></div><div class="card"><h2>Staff account types</h2><div class="module-list"><div>Cashier<p class="muted">POS + Students</p></div><div>Finance<p class="muted">Activity + Finances</p></div><div>Stocker<p class="muted">Snacks + Activity</p></div><div>Finance Viewer<p class="muted">Overview only</p></div><div>Administrator<p class="muted">All sections</p></div></div></div></section>
 </main>
 <script src="role-demo.js?v=20261201-enter-2"></script>
