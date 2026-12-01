@@ -24,7 +24,7 @@ const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({
 }[c]));
 const state={
  students:[
-  {barcode:'STU1001',name:'Demo Student',points:10},
+  {barcode:'STU1001',name:'Demo Student',points:8},
   {barcode:'STU1002',name:'Jordan Sample',points:5}
  ],
  snacks:[
@@ -43,7 +43,7 @@ const state={
    snack:'Skittles',method:'stripe',amount:2,cost:.93}
  ],
  selected:null,mode:'points',tender:'cash',cart:[],current:null,
- adminMode:'points',drawerSample:34
+ adminMode:'points',drawerSample:10
 };
 let currentRole=role;
 function status(id,msg,bad=false){
