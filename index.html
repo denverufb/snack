@@ -90,7 +90,7 @@
   <main id="password-change" class="shell hidden"><section class="card auth-box"><p class="eyebrow">ACCOUNT SECURITY</p><h1 id="password-change-title">Choose your password.</h1><p class="lead" id="password-change-copy">Replace the temporary password before using the register.</p><form id="password-change-form"><label for="new-password">New password</label><input required id="new-password" class="field" type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="At least 12 characters"><label for="confirm-password">Confirm new password</label><input required id="confirm-password" class="field" type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="Type it again"><button class="btn primary" id="password-change-btn" type="submit">Save new password</button></form><p class="small" id="password-change-message" aria-live="polite"></p></section></main>
 
   <main id="app" class="shell hidden">
-    <nav class="nav" aria-label="Sections"><button class="active" data-tab="pos">POS</button><button data-tab="checkout">Classic Checkout</button><button data-tab="students">Students</button><button data-tab="snacks">Snacks</button><button data-tab="activity" style="display:none">Activity</button><button data-tab="finances" style="display:none">Finances</button><button data-tab="admin" style="display:none">Admin</button></nav>
+    <nav class="nav" aria-label="Sections"><button class="active" data-tab="pos">POS</button><button data-tab="checkout">Classic Checkout</button><button data-tab="students">Students</button><button data-tab="snacks">Snacks</button><button data-tab="activity" style="display:none">Activity</button><button data-tab="finances" style="display:none">Finances</button><button data-tab="finance-overview" style="display:none">Finance Overview</button><button data-tab="admin" style="display:none">Admin</button></nav>
 <section id="tab-pos" class="hidden" aria-label="Panther Pantry cashier register"><div class="pos-night">
 <header class="pos-head pos-night-header"><div class="pos-brand"><div class="pos-logo" aria-hidden="true">P</div><div><span class="pos-eyebrow">PANTHER PANTRY</span><h1>Checkout POS</h1><p class="small">Scan student ID. Scan snack. Done.</p></div></div><span class="pos-live"><span aria-hidden="true">●</span> REGISTER READY</span></header>
 <div class="pos-flow" aria-label="Checkout steps"><span><b>01</b> Scan ID</span><span><b>02</b> Scan snack</span><span><b>03</b> Done</span></div>
@@ -176,6 +176,27 @@
 <p class="help-panel" id="finance-note" aria-live="polite">Loading finance report...</p></section>
 <p class="help-panel">Sales count snacks sold. Payments count money collected. Manual point adjustments are not cash. Gross profit excludes payroll, equipment, Stripe fees, and other operating expenses.</p>
 </section>
+<section id="tab-finance-overview" class="hidden" aria-label="Read-only finance overview">
+ <div class="heading-row"><div><h1>Finance Overview</h1><p class="lead">Sales, payments, stock value and recent activity</p></div><button id="overview-refresh" class="btn" type="button">Refresh</button></div>
+ <div class="stats" id="overview-kpis">
+ <div class="card stat"><span>Cash on hand (last count)</span><strong id="overview-cash-count">—</strong></div>
+ <div class="card stat"><span>Snack sales</span><strong id="overview-sales">—</strong></div>
+ <div class="card stat"><span>Units sold</span><strong id="overview-units">—</strong></div>
+ <div class="card stat"><span>Gross profit</span><strong id="overview-profit">—</strong></div>
+ <div class="card stat"><span>Cost of goods sold</span><strong id="overview-cogs">—</strong></div>
+ <div class="card stat"><span>Stock selling value</span><strong id="overview-stock">—</strong></div>
+ </div>
+ <section class="card"><h2>Payment methods</h2>
+ <div class="finance-breakdown">
+ <div><span>Cash received</span><strong id="overview-payment-cash" class="small-value">—</strong></div>
+ <div><span>Cash App received</span><strong id="overview-payment-cashapp" class="small-value">—</strong></div>
+ <div><span>Stripe received (before fees)</span><strong id="overview-payment-stripe" class="small-value">—</strong></div>
+ <div><span>Unclassified payments</span><strong id="overview-payment-other" class="small-value">—</strong></div>
+ </div></section>
+ <section class="card"><h2>Recent activity</h2>
+ <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack / action</th><th>Payment method</th><th>Amount</th></tr></thead><tbody id="overview-activity-rows"><tr><td colspan="4" class="empty">Loading activity...</td></tr></tbody></table></div>
+ <p id="overview-status" class="small" aria-live="polite">Read-only report; editing and removing records are not available.</p></section>
+ </section>
 <section id="tab-admin" class="hidden">
 <div class="heading-row"><div><h1>Administrator settings</h1><p class="lead">Only your administrator login can change these settings.</p></div><button class="btn" id="admin-refresh" type="button">Refresh</button></div>
 <section class="card"><h2>My account: points or running tab</h2>
@@ -195,9 +216,14 @@
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack or payment</th><th>Amount</th><th>Action</th></tr></thead><tbody id="admin-tab-rows"></tbody></table></div>
 </section>
 <section class="card"><div class="heading-row"><div><h2>Student cashier accounts</h2><p class="small"><strong id="cashier-count">0 of 15 active</strong> cashier accounts. Cashiers can check out, add new students, and view stock; they do not receive administrator controls.</p></div><button class="btn" id="cashier-refresh" type="button">Refresh accounts</button></div>
-<form id="cashier-form" class="formgrid" style="margin-top:18px"><div><label for="cashier-name">Cashier name</label><input class="field" id="cashier-name" required maxlength="100" autocomplete="off" placeholder="Student's full name"></div><div><label for="cashier-email">Login email</label><input class="field" id="cashier-email" required type="email" maxlength="254" autocomplete="off" placeholder="student@school.edu"></div><div><label for="cashier-password">Temporary password</label><input class="field" id="cashier-password" required type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="At least 12 characters"></div><div style="align-self:end"><button class="btn primary" id="cashier-create" type="submit">Create cashier account</button></div></form>
+<form id="cashier-form" class="formgrid" style="margin-top:18px"><div><label for="cashier-name">Staff member's name</label><input class="field" id="cashier-name" required maxlength="100" autocomplete="off" placeholder="Student's full name"></div><div><label for="cashier-email">Login email</label><input class="field" id="cashier-email" required type="email" maxlength="254" autocomplete="off" placeholder="student@school.edu"></div><div><label for="cashier-role">Account role</label><select class="field" id="cashier-role">
+<option value="cashier">Cashier · POS + Students</option>
+<option value="finance">Finance · Activity + Finances</option>
+<option value="stocker">Stocker · Snacks + Activity</option>
+<option value="finance_viewer">Finance Viewer · Read-only overview</option>
+</select></div><div><label for="cashier-password">Temporary password</label><input class="field" id="cashier-password" required type="password" minlength="12" maxlength="72" autocomplete="new-password" placeholder="At least 12 characters"></div><div style="align-self:end"><button class="btn primary" id="cashier-create" type="submit">Create staff account</button></div></form>
 <p class="small">The temporary password is sent securely to Supabase and is never saved in this website or the staff table. The cashier must replace it at first sign-in.</p><p class="help-panel" id="cashier-status" aria-live="polite"></p>
-<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Cashier</th><th>Email</th><th>Status</th><th>Purchases</th><th>Sales</th><th>Last checkout</th><th>Actions</th></tr></thead><tbody id="cashier-rows"><tr><td colspan="7" class="empty">Loading cashier accounts...</td></tr></tbody></table></div>
+<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Staff member</th><th>Email</th><th>Role</th><th>Status</th><th>Purchases</th><th>Sales</th><th>Last checkout</th><th>Actions</th></tr></thead><tbody id="cashier-rows"><tr><td colspan="8" class="empty">Loading cashier accounts...</td></tr></tbody></table></div>
 </section>
 <section class="card"><div class="heading-row"><div><h2 id="cashier-purchase-title">Cashier purchase history</h2><p class="small">Select a cashier above to see every snack checkout attributed to that login.</p></div></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date / time</th><th>Student</th><th>Snack</th><th>Amount</th><th>Payment</th><th>Status</th></tr></thead><tbody id="cashier-purchase-rows"><tr><td colspan="6" class="empty">Choose a cashier to view purchases.</td></tr></tbody></table></div><p class="small" id="cashier-purchase-status" aria-live="polite"></p></section>
 </section>
@@ -213,5 +239,6 @@
   <script src="pantry-activity.js?v=20261130-6" defer></script>
   <script src="pantry-finance.js?v=20261130-9" defer></script>
   <script src="pantry-pos.js?v=20261201-2" defer></script>
+  <script src="pantry-finance-overview.js?v=20261201-roles-1" defer></script>
 </body>
 </html>
