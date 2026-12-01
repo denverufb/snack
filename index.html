@@ -93,6 +93,27 @@
 .staff-access-checks label{background:white;border:1px solid #deebef;padding:12px;border-radius:10px;display:flex;align-items:center;gap:9px;font-size:13px}
 .staff-access-checks input{width:17px;height:17px;accent-color:#118861}
 @media(max-width:680px){.staff-access-checks{grid-template-columns:1fr}}
+
+.role-preview-selector{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin:15px 0 8px}
+.role-preview-selector label{display:block;margin-bottom:7px}
+.role-preview-selector button{padding:13px 18px;white-space:nowrap}
+.role-preview-overlay{position:fixed;inset:0;z-index:99999;background:#edf3f6;display:flex;flex-direction:column;color:#203b4c}
+.role-preview-toolbar{background:#103044;color:#f4ffff;padding:13px 23px;display:flex;align-items:center;gap:14px;justify-content:space-between;border-bottom:2px solid #219d77;min-height:75px}
+.role-preview-toolbar strong{display:block;font-size:19px}
+.role-preview-toolbar small{color:#b8d8da;display:block;margin-top:3px}
+.role-preview-toolbar .preview-kicker{color:#9cf6c6;font-size:11px;font-weight:850;letter-spacing:1px}
+.role-preview-exit{background:#eafff4;border:0;border-radius:10px;color:#135a40;font-size:14px;font-weight:850;padding:12px 17px;cursor:pointer;white-space:nowrap}
+.role-preview-shell{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.role-preview-siteheader{background:#142c40;display:flex;align-items:center;gap:11px;color:white;padding:14px 4%;flex-wrap:wrap}
+.role-preview-siteheader .preview-brand-icon{display:grid;place-items:center;border-radius:11px;background:#13a576;color:white;width:39px;height:39px;font-size:22px;font-weight:900}
+.role-preview-siteheader .preview-site-subtitle{font-size:11px;color:#bcd0da}
+.role-preview-siteheader .preview-side-note{margin-left:auto;padding:6px 9px;border-radius:99px;background:#27566a;color:#d4f6ef;font-size:11px}
+.role-preview-tabs{display:flex;gap:7px;align-items:center;background:#fff;border-bottom:1px solid #d7e3e8;padding:10px 4%;overflow-x:auto;flex-shrink:0}
+.role-preview-tabs button{border:1px solid #d3e1e8;background:#f5f9fa;color:#25465a;border-radius:9px;padding:10px 15px;font-weight:750;font-size:13px;cursor:pointer;white-space:nowrap}
+.role-preview-tabs button.selected{background:#127d60;color:#fff;border-color:#127d60}
+.role-preview-frame{border:0;width:100%;flex:1;min-height:0;background:#f6f9fc}
+@media(max-width:670px){.role-preview-selector{grid-template-columns:1fr}.role-preview-toolbar{gap:9px;padding:10px}.role-preview-toolbar strong{font-size:15px}.role-preview-exit{padding:9px;font-size:12px}.role-preview-siteheader{padding:11px 4%}}
+
   </style>
 </head>
 <body>
@@ -228,6 +249,26 @@
 <p class="small">Payment entry records money you've actually collected. It does not process a bank card. Removing an entry requires scanning your linked student ID.</p>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Snack or payment</th><th>Amount</th><th>Action</th></tr></thead><tbody id="admin-tab-rows"></tbody></table></div>
 </section>
+<section class="card" id="role-preview-panel">
+  <div class="heading-row"><div><h2>Preview another account</h2>
+    <p class="small">See exactly which screens a staff account would see, without signing out or changing permissions.</p></div>
+    <span class="tag green">VIEW ONLY</span>
+  </div>
+  <div class="role-preview-selector">
+    <div><label for="role-preview-select">Preview account type or employee</label>
+      <select class="field" id="role-preview-select" aria-label="Select account to preview">
+        <optgroup label="Account types">
+          <option value="role:cashier">Cashier</option>
+          <option value="role:finance">Finance</option>
+          <option value="role:stocker">Stocker</option>
+          <option value="role:finance_viewer">Finance Viewer</option>
+        </optgroup>
+        <optgroup label="Your employees" id="role-preview-employees"></optgroup>
+      </select></div>
+    <button type="button" id="role-preview-open" class="btn primary">Preview this account</button>
+  </div>
+  <p id="role-preview-status" class="small" role="status" aria-live="polite">Preview uses the actual site layouts. Transactions and edits are disabled.</p>
+</section>
 <section class="card"><div class="heading-row"><div><h2>Staff accounts and permissions</h2><p class="small"><strong id="cashier-count">Loading accounts</strong> · Choose an account type or customize an employee's access. Your administrator permissions cannot be changed here.</p></div><button class="btn" id="cashier-refresh" type="button">Refresh accounts</button></div>
 <div class="staff-type-browser">
   <h3>View accounts by type</h3>
@@ -282,5 +323,6 @@
   <script src="pantry-finance.js?v=20261130-9" defer></script>
   <script src="pantry-pos.js?v=20261201-roles-2" defer></script>
   <script src="pantry-finance-overview.js?v=20261201-roles-1" defer></script>
+  <script src="pantry-role-preview.js?v=20261201-preview-1" defer></script>
 </body>
 </html>
