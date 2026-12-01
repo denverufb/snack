@@ -43,7 +43,7 @@ const state={
    snack:'Skittles',method:'stripe',amount:2,cost:.93}
  ],
  selected:null,mode:'points',tender:'cash',cart:[],current:null,
- adminMode:'points',drawerSample:234,schoolOpening:282.11,schoolPayments:[]
+ adminMode:'points',drawerSample:234,schoolOpening:282.11,schoolPayments:[],operatingExpenses:[]
 };
 let currentRole=role;
 function status(id,msg,bad=false){
@@ -272,6 +272,8 @@ function financials(){
  const schoolRemaining=Math.max(0,state.schoolOpening-schoolPaid);
  const cashRepayments=state.schoolPayments.filter(x=>x.method==='cash')
    .reduce((sum,x)=>sum+x.amount,0);
+ const operatingExpenses=state.operatingExpenses.reduce((sum,x)=>sum+x.amount,0);
+ const cashExpenses=state.operatingExpenses.filter(x=>x.method==='cash').reduce((sum,x)=>sum+x.amount,0);
  const sales=state.events.filter(x=>x.kind==='sale');
  const receipts=state.events.filter(x=>x.kind==='reload'||
   (x.kind==='sale'&&x.method!=='points'));
@@ -281,10 +283,10 @@ function financials(){
  const received=method=>receipts.filter(x=>x.method===method)
   .reduce((sum,x)=>sum+x.amount,0);
  return {
-  sold:sales.length,revenue,costs,profit:revenue-costs,stockValue,
+  sold:sales.length,revenue,costs,profit:revenue-costs,operatingExpenses,netProfit:revenue-costs-operatingExpenses,stockValue,
   cash:received('cash'),cashapp:received('cash_app'),stripe:received('stripe'),
   schoolRemaining,schoolPaid,schoolOpening:state.schoolOpening,
-  liquid:state.drawerSample-cashRepayments+
+  liquid:state.drawerSample-cashRepayments-cashExpenses+
    state.events.filter(x=>x.kind==='reload'&&x.method==='cash'&&
      x.at.getTime()>state.started).reduce((sum,x)=>sum+x.amount,0)+
    state.events.filter(x=>x.kind==='sale'&&x.method==='cash'&&
@@ -298,8 +300,18 @@ function renderFinances(){
   'demo-cash':fmt(f.liquid),'demo-overview-cash':fmt(f.liquid),
   'demo-school-due':fmt(f.schoolRemaining),
   'demo-overview-debt':fmt(f.schoolRemaining),
-  'demo-gross-profit':fmt(f.profit),
-  'demo-overview-profit':fmt(f.profit),
+  'demo-gross-profit':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
+  'demo-overview-profit':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
+  'demo-pnl-sales':fmt(f.revenue),
+  'demo-pnl-cogs':'−'+fmt(f.costs),
+  'demo-pnl-gross':fmt(f.profit),
+  'demo-pnl-expenses':'−'+fmt(f.operatingExpenses),
+  'demo-pnl-net':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
+  'demo-overview-sales':fmt(f.revenue),
+  'demo-overview-cogs':'−'+fmt(f.costs),
+  'demo-overview-gross':fmt(f.profit),
+  'demo-overview-expenses':'−'+fmt(f.operatingExpenses),
+  'demo-overview-pnl-net':(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit)),
   'demo-net-cash':(margin<0?'-':'')+fmt(Math.abs(margin)),
   'demo-overview-net':(margin<0?'-':'')+fmt(Math.abs(margin))
  })){const node=$(id);if(node)node.textContent=value;}
@@ -312,6 +324,10 @@ function renderFinances(){
   fmt(f.schoolRemaining)+' remaining';
  $('demo-overview-school-info').textContent=$('demo-school-summary').textContent;
  $('demo-repay-admin').style.display=currentRole==='admin'?'':'none';
+ $('demo-expense-admin').style.display=currentRole==='admin'?'':'none';
+ $('demo-expenses').innerHTML=state.operatingExpenses.map(x=>
+  '<tr><td>'+when(x.date)+'</td><td>'+escapeHtml(x.note)+'</td><td>'+payLabel(x.method)+'</td><td>'+fmt(x.amount)+'</td></tr>').join('')||
+  '<tr><td colspan="4">No operating expenses recorded.</td></tr>';
  $('demo-school-history').innerHTML=state.schoolPayments.map(p=>
   '<tr><td>'+when(p.date)+'</td><td>'+fmt(p.amount)+'</td><td>'+
   payLabel(p.method)+'</td></tr>').join('')||
@@ -319,7 +335,7 @@ function renderFinances(){
  const details=[
   ['Cash on hand (demo count)',fmt(f.liquid)],
   ['Snack sales',fmt(f.revenue)],['Units sold',f.sold],
-  ['Gross profit',fmt(f.profit)],['Cost of goods sold',fmt(f.costs)],
+  ['Gross profit',fmt(f.profit)],['Cost of goods sold',fmt(f.costs)],['Operating expenses',fmt(f.operatingExpenses)],['Net operating profit',(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit))],
   ['Stock selling value',fmt(f.stockValue)]
  ];
  const html=details.map(x=>metric(x[0],x[1])).join('');
@@ -333,7 +349,7 @@ function renderFinances(){
  $('product-profit').innerHTML=
   '<p><strong>Snack sales:</strong> '+fmt(f.revenue)+'</p>'+
   '<p><strong>Cost of goods:</strong> '+fmt(f.costs)+'</p>'+
-  '<p><strong>Gross profit:</strong> '+fmt(f.profit)+'</p>'+
+  '<p><strong>Gross profit:</strong> '+fmt(f.profit)+'</p>'+  '<p><strong>Operating expenses:</strong> '+fmt(f.operatingExpenses)+'</p>'+  '<p><strong>Net operating profit:</strong> '+(f.netProfit<0?'−':'')+fmt(Math.abs(f.netProfit))+'</p>'+
   '<p><strong>Stock selling value:</strong> '+fmt(f.stockValue)+'</p>';
  $('overview-rows').innerHTML=state.events.slice(0,12).map(x=>
   '<tr><td>'+when(x.at)+'</td><td>'+escapeHtml(x.snack)+'</td>'+
@@ -458,6 +474,22 @@ $('demo-school-form').addEventListener('submit',e=>{
  status('demo-school-status','Recorded practice payment of '+fmt(amount)+
   '. Remaining owed: '+fmt(financials().schoolRemaining)+'.');
  $('demo-school-form').reset();
+ renderAll();
+});
+$('demo-expense-form').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(currentRole!=='admin')return;
+ const amount=Number($('demo-expense-amount').value);
+ const method=$('demo-expense-method').value;
+ const note=$('demo-expense-note').value.trim();
+ if(!Number.isFinite(amount)||amount<=0||Math.abs(amount*100-Math.round(amount*100))>.00001){
+  status('demo-expense-status','Enter a valid positive amount.',true);return;
+ }
+ if(!note){status('demo-expense-status','Describe the operating expense.',true);return;}
+ state.operatingExpenses.unshift({date:new Date(),amount,method,note});
+ addEvent('expense','Store operating costs',note,method,-amount,0);
+ status('demo-expense-status','Practice expense of '+fmt(amount)+' recorded. Net profit updated.');
+ $('demo-expense-form').reset();
  renderAll();
 });
 $('owner-mode').addEventListener('change',e=>{state.adminMode=e.target.value});
