@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panther Pantry · Account Test Mode</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#183347;background:#f2f5f8;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.5}h1,h2,h3,p{margin-top:0}h1{font-size:27px;letter-spacing:-.8px}h2{font-size:20px;letter-spacing:-.3px}h3{font-size:16px}p{line-height:1.48}.muted{color:#688094;font-size:13px}
+.header{background:#102b3b;color:#fff;display:flex;align-items:center;gap:12px;padding:16px max(20px,calc((100vw - 1220px)/2));min-height:74px}
+.brandmark{width:42px;height:42px;border-radius:12px;background:#13a875;display:grid;place-items:center;font-weight:900;font-size:24px}
+.brandname{font-size:17px;font-weight:850}.brandsub{font-size:11px;color:#b4cad6}.role-chip{margin-left:auto;padding:9px 14px;border-radius:99px;background:#1e4553;border:1px solid #3a6472;color:#d2f1e8;font-size:12px;font-weight:800}
+.training{background:#d9f9ea;padding:10px max(20px,calc((100vw - 1220px)/2));color:#146344;border-bottom:1px solid #a9d9c3;font-size:12px;font-weight:680}
+.training strong{font-size:12px;letter-spacing:.6px;margin-right:7px}
+.nav{display:flex;gap:8px;padding:13px max(20px,calc((100vw - 1220px)/2));overflow-x:auto;background:#fff;border-bottom:1px solid #dbe4e9}
+.nav button{border:1px solid #d5e1e7;background:#f8fbfc;padding:11px 17px;border-radius:9px;color:#22475b;font-weight:740;white-space:nowrap}
+.nav button.current{color:#fff;background:#0e936d;border-color:#0e936d}
+.main{max-width:1220px;margin:22px auto;padding:0 20px 50px}.page{display:none}.page.current{display:block}
+.card{border:1px solid #e0e9ed;border-radius:17px;background:#fff;padding:22px;box-shadow:0 5px 16px #193b4d0a;margin-bottom:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.card-head h2{margin:0}
+.field{display:block;width:100%;padding:13px 14px;border:1px solid #bcd0db;background:#fff;color:#1c3a4d;border-radius:10px;outline-offset:2px}.field:focus{outline:2px solid #159f79;border-color:#159f79}
+label{display:block;font-size:13px;font-weight:710;margin:10px 0 6px}
+.btn{border:1px solid #c5d6dc;background:#f7fafb;color:#174658;padding:11px 14px;border-radius:10px;font-weight:750}
+.btn.primary{background:#10a773;border-color:#10a773;color:#fff}.btn.ghost{background:transparent}.btn.danger{background:#fdf0ef;border-color:#f2cbc7;color:#a32928}
+.status{font-size:13px;color:#0e7353;min-height:21px;margin:12px 0}.status.error{color:#b53132}
+.pos-wrap{padding:24px;border-radius:22px;background:radial-gradient(circle at 100% 0%,#1b494b,transparent 42%),linear-gradient(135deg,#0c1723,#112535);color:#f1fbfd;min-height:600px}
+.pos-head{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:22px}.pos-head h1{color:#fff;margin:3px 0}.pos-head p{margin:0;color:#accbd2;font-size:13px}
+.pos-chip{border:1px solid #327657;background:#164c37;color:#98f7c4;border-radius:100px;font-weight:850;font-size:11px;padding:9px 12px;white-space:nowrap}
+.pos-columns{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(280px,1fr);gap:17px}.pos-card{padding:23px;background:#182d3c;border:1px solid #2b4855;border-radius:17px;margin-bottom:16px}
+.pos-card h2{color:#fff}.pos-caption{font-size:10px;color:#7fe5bc;letter-spacing:1.6px;font-weight:800;display:block;margin-bottom:5px}
+.pos-scan{padding:17px;width:100%;border-radius:12px;background:#0b1a29;border:2px solid #1dab7c;color:#fff;font-size:18px;letter-spacing:.3px}
+.pos-scan::placeholder{color:#92afbb}.pos-scan:focus{outline:3px solid #18b78755}
+.customer{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(120deg,#124939,#126b4d);border-radius:13px;padding:19px;margin-top:17px;min-height:92px}
+.customer strong{display:block;font-size:20px}.customer small{color:#bfebd7;display:block;margin-top:5px}.customer .pts{font-size:25px;font-weight:900;white-space:nowrap}
+.pos-card .field{background:#0b1e2e;border-color:#36596b;color:white}.pos-card .field::placeholder{color:#91adba}
+.pos-card label{color:#bed7df}.pos-card .btn.ghost{color:#c9e6dc;border-color:#406779}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:15px 0}.modes button,.tenders button{border:1px solid #3a5766;background:#243c4a;color:#effbfd;border-radius:9px;padding:11px 8px;font-size:12px;font-weight:800}
+.modes button.selected,.tenders button.selected{outline:2px solid #8becc7;outline-offset:2px;background:#176c56}
+.modes button[data-pay="cash_app"],.tenders button[data-tender="cash_app"]{background:#0e9558;border-color:#0e9558}
+.modes button[data-pay="stripe"],.tenders button[data-tender="stripe"]{background:#e48a28;border-color:#e48a28}
+.tenders{display:flex;gap:8px;margin:12px 0}.tenders button{flex:1}
+.cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #365362}
+.cart-row:last-child{border-bottom:0}.cart-row small{display:block;color:#a7c7d2}
+.cart-total{display:flex;justify-content:space-between;font-size:23px;font-weight:870;border-top:1px solid #34515e;padding:17px 0 12px}
+.checkout-button{width:100%;border:0;background:#10aa78;color:white;font-weight:850;padding:17px;border-radius:11px;font-size:17px}
+.reloads{display:flex;gap:9px;margin:12px 0}.reloads button{flex:1;padding:14px;border-radius:10px;border:1px solid #356959;color:#bdf8d8;background:#205341;font-weight:850}
+.inline{display:flex;gap:10px;align-items:center}.inline>*{min-width:0}
+.form{display:grid;gap:9px}.form label{margin-bottom:0}.form button{margin-top:8px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.metric{background:#fff;border:1px solid #e0e8ed;border-radius:14px;padding:19px;min-height:115px}.metric span{display:block;color:#627b8b;font-size:13px}.metric strong{display:block;margin-top:10px;font-size:26px;letter-spacing:-.6px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:12px 11px;text-align:left;border-bottom:1px solid #e8edf0;vertical-align:middle}th{color:#617f90;font-size:11px;text-transform:uppercase;letter-spacing:.3px}td strong{color:#1e3e4f}tbody tr:hover{background:#f9fbfc}
+.small-button{border:1px solid #c3d5dd;border-radius:8px;background:#f6faf9;color:#1c5d4f;padding:8px 10px;font-size:12px;font-weight:750}
+.demo-pill{display:inline-block;border:1px solid #cde5d9;border-radius:99px;padding:5px 9px;background:#e8f7ef;color:#176849;font-size:11px;font-weight:750}
+.helper{background:#edf9f4;border:1px solid #cce9db;border-radius:10px;color:#175a46;padding:12px;font-size:12px;margin:10px 0 0}
+.module-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}.module-list div{border:1px solid #dce9ed;padding:14px;border-radius:10px;background:#f8fbfc;font-weight:700}
+.note{font-size:12px;color:#6d8794;margin-top:9px}
+@media(max-width:850px){.pos-columns,.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols3{grid-template-columns:1fr}}
+@media(max-width:560px){.main{padding:0 11px}.pos-wrap{padding:14px}.pos-card{padding:17px}.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:1fr}.role-chip{font-size:10px;padding:7px}.header{padding:12px}.nav{padding:12px}.pos-head h1{font-size:23px}.pos-chip{font-size:9px}.inline{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="header"><div class="brandmark">S</div><div><div class="brandname">Snack Pass</div><div class="brandsub">Panther Pantry · School Store</div></div><div id="role-label" class="role-chip">Account</div></header>
+<div class="training"><strong>INTERACTIVE TEST ACCOUNT</strong> Try the interface using example barcodes and temporary transactions. Nothing here changes Supabase or your real store.</div>
+<nav id="nav" class="nav" aria-label="Account pages"></nav>
+<main class="main">
+<section class="page" id="page-pos">
+ <div class="pos-wrap">
+ <div class="pos-head"><div><span class="pos-caption">PANTHER PANTRY</span><h1>Checkout POS</h1><p>Scan ID. Scan snack. Done.</p></div><span class="pos-chip">● REGISTER READY</span></div>
+ <div class="pos-columns"><div>
+  <div class="pos-card">
+   <span class="pos-caption">MAIN SCANNER</span><h2>Ready to scan</h2>
+   <input id="scan" class="pos-scan" autocomplete="off" placeholder="Scan student or snack barcode" aria-label="Test barcode scanner">
+   <div id="customer" class="customer"><div><strong>No student selected</strong><small>Scan an ID first</small></div><span class="pts">0 pts</span></div>
+   <div class="inline" style="justify-content:flex-end;margin-top:10px"><button id="next" class="btn ghost" type="button">Next student</button></div>
+   <div style="font-size:11px;color:#b1ccd5;font-weight:800;letter-spacing:1px;margin-top:15px">PAYMENT METHOD</div>
+   <div id="modes" class="modes"><button data-pay="points" class="selected" type="button">Points</button><button data-pay="cash" type="button">Cash</button><button data-pay="cash_app" type="button">Cash App</button><button data-pay="stripe" type="button">Stripe</button></div>
+   <div class="helper" style="background:#193e39;border-color:#286b58;color:#d0f8e2"><strong>Try:</strong> Demo student <code>STU1001</code> then Pringles <code>SNK1001</code>. Press Enter after each scan.</div>
+  </div>
+  <div class="pos-card">
+   <span class="pos-caption">TRANSACTION</span><h2>Current sale</h2>
+   <div id="cart" style="min-height:48px;color:#bed6de">No items yet</div>
+   <div class="cart-total"><span>Total</span><span id="total">$0.00</span></div>
+   <button id="sell" class="checkout-button" type="button" disabled>Complete sale</button>
+   <p id="pos-status" class="status">Ready to test checkout</p>
+   <button id="clear" class="btn ghost" type="button">Clear items</button>
+  </div>
+ </div><div>
+  <div class="pos-card">
+   <span class="pos-caption">RELOAD POINTS</span><h2>Top up balance</h2>
+   <div id="tenders" class="tenders"><button data-tender="cash" class="selected" type="button">Cash</button><button data-tender="cash_app" type="button">Cash App</button><button data-tender="stripe" type="button">Stripe</button></div>
+   <div class="reloads"><button type="button" data-reload="5">+$5</button><button type="button" data-reload="10">+$10</button><button type="button" data-reload="20">+$20</button></div>
+   <div class="inline"><input type="number" id="custom" class="field" min="1" max="500" step="1" placeholder="Custom $"><button id="custom-reload" class="btn primary" type="button">Reload</button></div>
+  </div>
+  <div class="pos-card">
+   <span class="pos-caption">NEW CUSTOMER</span><h2>Register student</h2>
+   <form id="register-pos" class="form">
+    <label for="pos-name">Student name</label><input class="field" id="pos-name" placeholder="First and last name" required>
+    <label for="pos-barcode">Scan student ID</label><input class="field" id="pos-barcode" placeholder="Scan ID" required>
+    <button class="btn primary" type="submit">Register and select</button>
+   </form>
+  </div>
+ </div></div></div>
+</section>
+<section class="page" id="page-classic"><h1>Classic Checkout</h1><div class="card"><h2>Barcode checkout</h2><p class="muted">The classic scanner accepts student IDs and snack barcodes using the same test balance and inventory.</p><input class="field" id="classic-scan" placeholder="Scan student ID, then snack barcode"><p id="classic-status" class="status">Ready for your first scan.</p><button id="classic-open-pos" type="button" class="btn primary">Open POS</button></div></section>
+<section class="page" id="page-students"><h1>Students</h1><div class="two-col">
+ <div class="card"><h2>Register a student</h2><form id="register-students" class="form"><label for="student-name">Name</label><input class="field" id="student-name" placeholder="First and last name" required><label for="student-barcode">Scan ID</label><input class="field" id="student-barcode" placeholder="Student barcode" required><button class="btn primary">Register and select for checkout</button></form><p id="student-status" class="status"></p></div>
+ <div class="card"><h2>Student roster</h2><input id="student-search" class="field" placeholder="Search by name or barcode" autocomplete="off"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Barcode</th><th>Points</th><th></th></tr></thead><tbody id="student-rows"></tbody></table></div></div>
+</div></section>
+<section class="page" id="page-snacks"><div class="card-head"><h1>Snacks & Inventory</h1><span id="stock-role-note" class="demo-pill">Stock count access</span></div><div class="card"><div class="card-head"><h2>Available snacks</h2><input class="field" style="max-width:280px" id="snack-search" placeholder="Find a snack..."></div><div class="table-wrap"><table><thead><tr><th>Snack</th><th>Barcode</th><th>Price</th><th>Current stock</th><th>Action</th></tr></thead><tbody id="snack-rows"></tbody></table></div><p id="stock-status" class="status"></p></div></section>
+<section class="page" id="page-activity"><div class="card-head"><h1>Activity</h1><span class="demo-pill">Read-only transactions</span></div><div class="card"><div class="card-head"><h2>Recent transactions</h2><select class="field" style="max-width:220px" id="activity-filter"><option value="all">All transactions</option><option value="sale">Snack sales</option><option value="reload">Point reloads</option><option value="stock">Stock changes</option></select></div><div class="table-wrap"><table><thead><tr><th>When</th><th>Student / action</th><th>Item</th><th>Method</th><th>Amount</th></tr></thead><tbody id="activity-rows"></tbody></table></div></div></section>
+<section class="page" id="page-finances"><div class="card-head"><div><h1>Finances</h1><p class="muted">Full financial reporting. No edit controls.</p></div><span class="demo-pill">Read only</span></div><div id="finance-metrics" class="metrics"></div><div class="two-col"><div class="card"><h2>Payments collected</h2><div id="payment-metrics" class="cols3"></div></div><div class="card"><h2>Profit and inventory</h2><p class="muted">Gross profit is snack sales minus cost of goods sold. Demo data only.</p><div id="product-profit"></div></div></div></section>
+<section class="page" id="page-overview"><div class="card-head"><div><h1>Finance Overview</h1><p class="muted">Your simplified finance screen, with activity included.</p></div><span class="demo-pill">View only</span></div><div id="overview-metrics" class="metrics"></div><div class="card"><h2>Payment methods</h2><div id="overview-payments" class="cols3"></div></div><div class="card"><h2>Recent activity</h2><div class="table-wrap"><table><thead><tr><th>When</th><th>Snack or action</th><th>Payment</th><th>Amount</th></tr></thead><tbody id="overview-rows"></tbody></table></div></div></section>
+<section class="page" id="page-admin"><div class="card-head"><h1>Administrator Settings</h1><span class="demo-pill">Full access</span></div><div class="card"><h2>My account: points or running tab</h2><label for="owner-mode">Payment mode for administrator student account</label><select id="owner-mode" class="field" style="max-width:300px"><option value="points">Prepaid points</option><option value="tab">Running tab</option></select><p class="note">Changing this setting affects this test account only.</p></div><div class="card"><h2>Staff account types</h2><div class="module-list"><div>Cashier<p class="muted">POS + Students</p></div><div>Finance<p class="muted">Activity + Finances</p></div><div>Stocker<p class="muted">Snacks + Activity</p></div><div>Finance Viewer<p class="muted">Overview only</p></div><div>Administrator<p class="muted">All sections</p></div></div></div></section>
+</main>
+<script src="role-demo.js?v=20261201-enter-1"></script>
+</body></html>
