@@ -331,6 +331,23 @@ BEGIN
 END;
 $fn$;
 
+-- Staff purchase-history button includes every staff account type, rather
+-- than only accounts from the original legacy cashier role.
+DO $audit$
+DECLARE f regprocedure; original text; revised text;
+BEGIN
+ f:=to_regprocedure('public.get_admin_cashier_purchases(uuid,integer)');
+ IF f IS NOT NULL THEN
+  original:=pg_get_functiondef(f::oid);
+  revised:=replace(original,'''staff''','''cashier''');
+  revised:=replace(revised,'role = ''cashier''','role <> ''admin''');
+  revised:=replace(revised,'role=''cashier''','role<>''admin''');
+  revised:=replace(revised,'AND role=''staff''','AND role<>''admin''');
+  IF revised<>original THEN EXECUTE revised; END IF;
+ END IF;
+END;
+$audit$;
+
 -- Keep the personal-tab ledger private to the primary administrator.
 -- Overview accounts receive anonymous generic payment labels only.
 DO $label$
