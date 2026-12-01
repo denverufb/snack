@@ -101,6 +101,39 @@ BEGIN
 END;
 $fn$;
 
+-- Compatibility with earlier Krish read-only permissions and finance RPC
+-- versions. Those older functions used the former 'staff' role for access.
+CREATE OR REPLACE FUNCTION public.can_view_pantry_activity()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=public,pg_temp AS $fn$
+ SELECT public.can_pantry_activity();
+$fn$;
+CREATE OR REPLACE FUNCTION public.can_view_pantry_finances()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=public,pg_temp AS $fn$
+ SELECT public.can_pantry_full_finances();
+$fn$;
+REVOKE ALL ON FUNCTION public.can_view_pantry_activity(),
+ public.can_view_pantry_finances() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.can_view_pantry_activity(),
+ public.can_view_pantry_finances() TO authenticated;
+
+DO $financeGuard$
+DECLARE f regprocedure; original text; revised text;
+BEGIN
+ f:=to_regprocedure('public.get_snack_finances()');
+ IF f IS NULL THEN RAISE EXCEPTION 'Finance report function is missing'; END IF;
+ original:=pg_get_functiondef(f::oid);
+ revised:=replace(original,
+  'IF NOT public.is_pantry_admin() THEN',
+  'IF NOT public.can_pantry_full_finances() THEN');
+ revised:=replace(revised,
+  'IF NOT public.can_view_pantry_finances() THEN',
+  'IF NOT public.can_pantry_full_finances() THEN');
+ IF revised<>original THEN EXECUTE revised; END IF;
+END;
+$financeGuard$;
+
 -- Read-only users must not retrieve the whole student register or raw
 -- inventory rows through the REST API. All cashier mutations stay in RPCs.
 DROP POLICY IF EXISTS staff_students_read ON public.students;
