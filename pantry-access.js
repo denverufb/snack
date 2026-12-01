@@ -85,7 +85,8 @@ function applyAccess({isAdmin=false,canViewActivity=false,canViewFinances=false,
     canViewFinances?'finances':canViewSummary?'finance-overview':
     canViewActivity?'activity':null;
   const active=document.querySelector('.nav [data-tab].active')?.dataset.tab;
-  if(preferred&&(!allowed[active]||!active))document.querySelector('.nav [data-tab="'+preferred+'"]')?.click();
+  if(preferred&&(!allowed[active]||!active||$('tab-'+active)?.classList.contains('hidden')))
+    document.querySelector('.nav [data-tab="'+preferred+'"]')?.click();
  }
 }
 function cash(n){return '$'+Number(n||0).toFixed(2);}
